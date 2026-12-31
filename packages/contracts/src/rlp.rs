@@ -392,43 +392,6 @@ impl Default for EncodeBuf {
     }
 }
 
-/// Encode a byte string into `out`.
-pub fn encode_bytes(bytes: &[u8], out: &mut EncodeBuf) -> Result<(), RlpError> {
-    let len = bytes.len();
-    if len == 1 && bytes[0] < 0x80 {
-        out.push(bytes[0])
-    } else if len <= 55 {
-        out.push(0x80 + len as u8)?;
-        out.push_slice(bytes)
-    } else {
-        let len_bytes = usize_to_be_bytes(len);
-        out.push(0xb7 + len_bytes.len() as u8)?;
-        out.push_slice(&len_bytes)?;
-        out.push_slice(bytes)
-    }
-}
-
-/// Encode a list payload (already-encoded children) into `out`.
-pub fn encode_list_payload(payload: &[u8], out: &mut EncodeBuf) -> Result<(), RlpError> {
-    let len = payload.len();
-    if len <= 55 {
-        out.push(0xc0 + len as u8)?;
-        out.push_slice(payload)
-    } else {
-        let len_bytes = usize_to_be_bytes(len);
-        out.push(0xf7 + len_bytes.len() as u8)?;
-        out.push_slice(&len_bytes)?;
-        out.push_slice(payload)
-    }
-}
-
-/// Convert a `usize` to its minimal big-endian representation (no leading zeroes).
-fn usize_to_be_bytes(val: usize) -> [u8; 8] {
-    val.to_be_bytes()
-}
-
-// Actually the encode functions need true minimal BE, so fix this:
-
 /// Encode `len` as a minimal big-endian byte sequence, return `(bytes, count)`.
 pub fn len_to_min_be(len: usize) -> ([u8; 8], usize) {
     let be = (len as u64).to_be_bytes();

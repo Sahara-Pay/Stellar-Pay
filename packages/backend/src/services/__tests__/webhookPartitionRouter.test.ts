@@ -492,7 +492,7 @@ describe("webhookPartitionRouter", () => {
           };
           return await fn(mockTx);
         }),
-        $queryRaw: vi.fn(async () => []),
+        $queryRaw: vi.fn(async () => [] as never),
       };
 
       const router = new WebhookPartitionRouter(mockDb, 5);

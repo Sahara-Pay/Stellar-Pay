@@ -121,15 +121,3 @@ export function verifySignature(input: VerifySignatureInput): SignatureVerifyRes
 
   return { valid: true };
 }
-
-/**
- * Async wrapper — use this from Fastify / tRPC handlers so the
- * call site is always non-blocking and future-proof if we move
- * verification into a worker thread pool later.
- */
-export async function verifySignatureAsync(
-  input: VerifySignatureInput,
-): Promise<SignatureVerifyResult> {
-  await Promise.resolve();
-  return verifySignature(input);
-      }

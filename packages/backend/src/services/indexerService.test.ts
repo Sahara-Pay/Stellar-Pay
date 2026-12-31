@@ -203,7 +203,9 @@ describe("IndexerService batched sync", () => {
     // flush happened, then cursor advanced to the latest ledger in the page.
     const flushOrder = mocks.bulkFlush.mock.invocationCallOrder[0];
     const cursorOrder = mocks.indexerStateUpsert.mock.invocationCallOrder[0];
-    expect(flushOrder).toBeLessThan(cursorOrder);
+    expect(flushOrder).toBeDefined();
+    expect(cursorOrder).toBeDefined();
+    expect(flushOrder!).toBeLessThan(cursorOrder!);
     expect(mocks.indexerStateUpsert).toHaveBeenCalledWith({
       where: { id: "default" },
       update: { lastProcessedLedger: 1004 },

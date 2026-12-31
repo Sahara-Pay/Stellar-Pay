@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 
-export interface XdrEvent {
+interface XdrEvent {
   type: string;
   label?: string;
   xdr: string;
 }
 
-export function XdrDebugPanel({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export default function XdrDebugPanel({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [events, setEvents] = useState<XdrEvent[]>([]);
 
   useEffect(() => {
@@ -61,5 +61,3 @@ export function XdrDebugPanel({ visible, onClose }: { visible: boolean; onClose:
     </div>
   );
 }
-
-export default XdrDebugPanel;

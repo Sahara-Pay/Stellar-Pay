@@ -5,7 +5,6 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { checkTokenBucket, resetBucket, getBucketState } from '../tokenBucketService.js';
-import { redis } from '../cache.js';
 
 describe('TokenBucketService', () => {
   const testIdentifier = 'test-ip-127.0.0.1';

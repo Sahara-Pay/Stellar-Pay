@@ -379,5 +379,3 @@ export const walletMachine = setup({
     },
   },
 });
-
-export type WalletMachine = typeof walletMachine;

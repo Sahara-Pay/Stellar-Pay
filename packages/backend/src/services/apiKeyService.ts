@@ -208,4 +208,3 @@ class ApiKeyService {
 // ─── Export ─────────────────────────────────────────────────────────────────
 
 export { ApiKeyService };
-export default ApiKeyService;

@@ -16,6 +16,14 @@ import { JWT_SECRET } from "../../config/env.js";
 vi.mock("../staleCache.js");
 vi.mock("../../utils/logger.js");
 
+function mockStaleCacheGet(
+  impl: (key: string, fetcher: () => Promise<unknown>) => Promise<unknown>
+): void {
+  vi.mocked(staleCacheService.get).mockImplementation(
+    impl as typeof staleCacheService.get
+  );
+}
+
 describe("JWT Capability Parser Load Tests", () => {
   let parser: JwtCapabilityParser;
   let validToken: string;
@@ -62,7 +70,7 @@ describe("JWT Capability Parser Load Tests", () => {
 
   describe("Event Loop Non-Blocking Tests", () => {
     it("should not block event loop during JWT parsing", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         await new Promise(resolve => setTimeout(resolve, 50));
         return fetcher();
       });
@@ -88,7 +96,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should not block event loop during permission checks", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         await new Promise(resolve => setTimeout(resolve, 30));
         return fetcher();
       });
@@ -110,7 +118,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should handle 100 concurrent JWT parses without blocking", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         await new Promise(resolve => setTimeout(resolve, 5));
         return fetcher();
       });
@@ -143,7 +151,7 @@ describe("JWT Capability Parser Load Tests", () => {
 
   describe("High Throughput Tests", () => {
     it("should handle rapid permission checks without performance degradation", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -162,7 +170,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should handle mixed permission checks efficiently", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -170,7 +178,7 @@ describe("JWT Capability Parser Load Tests", () => {
       const promises = [];
 
       for (let i = 0; i < 100; i++) {
-        const permission = permissions[i % permissions.length];
+        const permission = permissions[i % permissions.length]!;
         promises.push(parser.hasPermission(validToken, permission));
       }
 
@@ -184,7 +192,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should handle burst traffic during simulated block finalization", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         await new Promise(resolve => setTimeout(resolve, 1));
         return fetcher();
       });
@@ -219,7 +227,7 @@ describe("JWT Capability Parser Load Tests", () => {
   describe("Cache Performance Tests", () => {
     it("should leverage cache for repeated token parsing", async () => {
       let cacheHitCount = 0;
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (key, fetcher) => {
         cacheHitCount++;
         if (cacheHitCount > 1) {
           // Return cached result on subsequent calls
@@ -255,10 +263,10 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should handle cache invalidation gracefully", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
-      vi.mocked(staleCacheService).invalidate = vi.fn(async () => {});
+      vi.mocked(staleCacheService).invalidate = vi.fn(async (_key: string) => {});
 
       await parser.parseCapability(validToken);
       await parser.invalidateCache(validToken);
@@ -326,7 +334,7 @@ describe("JWT Capability Parser Load Tests", () => {
 
   describe("Permission Validation Tests", () => {
     it("should correctly validate granted permissions", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -337,7 +345,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should correctly deny missing permissions", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -348,7 +356,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should handle hasAnyPermission correctly", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -358,7 +366,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should deny when none of the any permissions are present", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -379,7 +387,7 @@ describe("JWT Capability Parser Load Tests", () => {
         JWT_SECRET
       );
 
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -400,7 +408,7 @@ describe("JWT Capability Parser Load Tests", () => {
         JWT_SECRET
       );
 
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -413,7 +421,7 @@ describe("JWT Capability Parser Load Tests", () => {
 
   describe("Memory and Resource Management", () => {
     it("should not cause memory leaks with repeated operations", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -481,7 +489,7 @@ describe("JWT Capability Parser Load Tests", () => {
         JWT_SECRET
       );
 
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -494,7 +502,7 @@ describe("JWT Capability Parser Load Tests", () => {
 
   describe("Batch Processing Tests", () => {
     it("should handle batch token parsing efficiently", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -525,7 +533,7 @@ describe("JWT Capability Parser Load Tests", () => {
     });
 
     it("should handle batch with mixed valid and invalid tokens", async () => {
-      vi.mocked(staleCacheService).get = vi.fn(async (key, fetcher) => {
+      mockStaleCacheGet(async (_key, fetcher) => {
         return fetcher();
       });
 
@@ -547,10 +555,10 @@ describe("JWT Capability Parser Load Tests", () => {
       const results = await parser.parseCapabilities(tokens);
 
       expect(results.length).toBe(4);
-      expect(results[0].isValid).toBe(true);
-      expect(results[1].isValid).toBe(false);
-      expect(results[2].isValid).toBe(false);
-      expect(results[3].isValid).toBe(true);
+      expect(results[0]?.isValid).toBe(true);
+      expect(results[1]?.isValid).toBe(false);
+      expect(results[2]?.isValid).toBe(false);
+      expect(results[3]?.isValid).toBe(true);
     });
   });
 });

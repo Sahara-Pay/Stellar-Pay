@@ -252,13 +252,4 @@ export function validateSecurityConfig(): void {
   }
 }
 
-export function getSecurityConfigSummary() {
-  return {
-    enabled: securityConfig.enabled,
-    global: securityConfig.global,
-    overrideCount: Object.keys(securityConfig.pathOverrides).length,
-    paths: Object.keys(securityConfig.pathOverrides),
-  };
-}
-
 validateSecurityConfig();

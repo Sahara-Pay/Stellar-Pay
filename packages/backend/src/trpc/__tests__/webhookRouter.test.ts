@@ -336,7 +336,7 @@ describe("webhookRouter", () => {
       expect(result.queuedCount).toBe(1);
       expect(result.failedCount).toBe(1);
       expect(result.errors).toHaveLength(1);
-      expect(result.errors?.[0].webhookIndex).toBe(1);
+      expect(result.errors?.[0]?.webhookIndex).toBe(1);
     });
 
     it("should reject batch exceeding maximum size", async () => {

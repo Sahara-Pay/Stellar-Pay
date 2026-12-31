@@ -234,9 +234,6 @@ vi.mock("../plugins/apiKeyAuth.js", () => ({
   validateApiKey: vi.fn(async (_request: unknown, _reply: unknown) => {
     // Always pass in tests — no real API key validation
   }),
-  apiKeyAuthPlugin: vi.fn(),
-  checkOrganizationAccess: vi.fn().mockReturnValue(true),
-  requireOrganizationAccess: vi.fn(),
 }));
 
 // ─── Mock: services/ipfsService ─────────────────────────────────────────────

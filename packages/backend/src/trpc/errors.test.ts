@@ -1,3 +1,4 @@
+import { describe, test, expect } from "vitest";
 import { TRPCError } from "@trpc/server";
 import {
   toTRPCError,

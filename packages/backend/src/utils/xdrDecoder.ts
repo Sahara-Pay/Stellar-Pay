@@ -23,29 +23,6 @@ import { logger } from "./logger.js";
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 /**
- * Raw event from Soroban RPC getEvents.
- * 
- * The Soroban RPC `getEvents` method returns a JSON structure where cryptographic 
- * data (topics, values) is Base64-encoded XDR.
- */
-export interface RawSorobanEvent {
-  /** The sequence number of the ledger containing the event. */
-  ledger: number;
-  /** ISO 8601 timestamp of when the ledger was closed. */
-  ledgerClosedAt: string;
-  /** The hex-encoded hash of the transaction that emitted the event. */
-  txHash: string;
-  /** Unique identifier for the event within the ledger. */
-  id: string;
-  /** Token used for pagination in subsequent RPC calls. */
-  pagingToken: string;
-  /** Array of Base64-encoded XDR topics (max 4 topics per event). */
-  topic: string[];
-  /** Base64-encoded XDR data payload of the event. */
-  value: string;
-}
-
-/**
  * Decoded topic value - can be various ScVal types.
  */
 export type DecodedTopic = string | bigint | number | boolean;
@@ -495,16 +472,4 @@ export function stroopsToXlm(stroops: string | bigint): string {
   const stroopsBigInt = typeof stroops === "string" ? BigInt(stroops) : stroops;
   const xlm = Number(stroopsBigInt) / 10_000_000;
   return xlm.toFixed(7);
-}
-
-/**
- * Convert XLM (display unit) to stroops (smallest unit).
- *
- * @param xlm - Amount in XLM
- * @returns Amount in stroops as a string
- */
-export function xlmToStroops(xlm: string | number): string {
-  const xlmNumber = typeof xlm === "string" ? parseFloat(xlm) : xlm;
-  const stroops = Math.round(xlmNumber * 10_000_000);
-  return stroops.toString();
 }

@@ -114,15 +114,16 @@ describe('redisStreams / pure helpers', () => {
     expect(id).toBeTypeOf('string');
     expect(redis.xadd).toHaveBeenCalledTimes(1);
     const callArgs = (redis.xadd as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(callArgs).toBeDefined();
     // callArgs like: [key, 'MAXLEN','~','1000','*','id','uuid','producedAt','...',...]
-    expect(callArgs[0]).toEqual('test:streams:soroban_events');
-    expect(callArgs[1]).toEqual('MAXLEN');
-    expect(callArgs[3]).toEqual('1000');
-    expect(callArgs[5]).toEqual('*');
+    expect(callArgs![0]).toEqual('test:streams:soroban_events');
+    expect(callArgs![1]).toEqual('MAXLEN');
+    expect(callArgs![3]).toEqual('1000');
+    expect(callArgs![5]).toEqual('*');
     // Find payload field in flat key-value pair list
-    const payloadIdx = callArgs.indexOf('payload');
+    const payloadIdx = callArgs!.indexOf('payload');
     expect(payloadIdx).toBeGreaterThan(0);
-    const payload = JSON.parse(callArgs[payloadIdx + 1]) as ContractEvent;
+    const payload = JSON.parse(callArgs![payloadIdx + 1]) as ContractEvent;
     expect(payload.eventName).toEqual('OrgFunded');
     expect(payload.txHash).toEqual('t1');
 
@@ -148,7 +149,6 @@ describe('redisStreams / pure helpers', () => {
     await publishToStream(ev, 0);
     const lastXaddArgs = (redis.xadd as ReturnType<typeof vi.fn>).mock.lastCall as unknown as string[];
     // Encode the last produced message so that XREAD will return it
-    const payloadIdx = lastXaddArgs.indexOf('payload');
     const streamFields = lastXaddArgs.slice(6); // everything after '*'
     const fakeReply: Array<[string, Array<[string, string[]]>]> = [
       ['test:streams:soroban_events', [['1719484800001-0', streamFields]]],
@@ -168,11 +168,7 @@ describe('redisStreams / pure helpers', () => {
     });
 
     await redisStreamsConsumer.start();
-    const [fund, stream] = await Promise.all([
-      onFund,
-      onStream,
-      new Promise<void>((r) => setTimeout(r, 80)),
-    ].slice(0, 2) as Promise<[PayoutAllocatedEvent, { envelope: { id: string; eventName: string } }]>);
+    const [fund, stream] = await Promise.all([onFund, onStream]);
 
     expect(fund.maintainer).toEqual('GM1');
     expect(fund.txHash).toEqual('pa1');
@@ -187,7 +183,7 @@ describe('redisStreams / pure helpers', () => {
   }, 5000);
 
   it('hygiene loop XAUTOCLAIMs stale entries into XACK (no PEL bloat)', async () => {
-    const { redisStreamsConsumer } = redisStreamsMod;
+    const { redisStreamsConsumer, publishToStream } = redisStreamsMod;
     const { redis } = await import('../services/cache.js');
 
     const ev = makeOrgFunded({ txHash: 'reclaim1' });
@@ -199,8 +195,8 @@ describe('redisStreams / pure helpers', () => {
     vi.mocked(redis.xautoclaim).mockResolvedValueOnce([
       'next-cursor',
       [['1719484800002-0', streamFields]],
-    ] as unknown);
-    vi.mocked(redis.xpending).mockResolvedValueOnce({ count: 1 } as unknown);
+    ] as unknown as unknown[]);
+    vi.mocked(redis.xpending).mockResolvedValueOnce({ count: 1 } as unknown as unknown[]);
     let xackCallsBefore = 0;
     vi.mocked(redis.xack).mockImplementation(async () => {
       xackCallsBefore += 1;

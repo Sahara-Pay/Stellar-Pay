@@ -15,11 +15,6 @@ export interface AuthResponse {
   };
 }
 
-export interface AuthError {
-  message: string;
-  code?: string;
-}
-
 /**
  * Step 1: Fetch nonce challenge from backend
  */
@@ -182,19 +177,4 @@ export function removeAuthToken(): void {
   if (typeof window !== "undefined") {
     localStorage.removeItem("auth_token");
   }
-}
-
-/**
- * Check if user is authenticated
- */
-export function isAuthenticated(): boolean {
-  return getAuthToken() !== null;
-}
-
-/**
- * Get Authorization header for API requests
- */
-export function getAuthHeader(): { Authorization: string } | {} {
-  const token = getAuthToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }

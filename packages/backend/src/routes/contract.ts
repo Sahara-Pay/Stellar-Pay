@@ -24,6 +24,17 @@ import { contractController } from "../controllers/contractController.js";
 import { stellarService } from "../services/stellarService.js";
 import { Keypair } from "@stellar/stellar-sdk";
 
+function stripControlCharacters(input: string): string {
+  let out = "";
+  for (let i = 0; i < input.length; i++) {
+    const code = input.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) {
+      out += input[i];
+    }
+  }
+  return out;
+}
+
 const OrganizationListQuery = z.object({
   page: z.preprocess((value) => {
     if (value === undefined || value === null || value === "") return 1;
@@ -38,7 +49,7 @@ const OrganizationListQuery = z.object({
       return undefined;
     }
 
-    const sanitized = value.trim().replace(/[\u0000-\u001F\u007F]/g, "");
+    const sanitized = stripControlCharacters(value.trim());
     return sanitized.length === 0 ? undefined : sanitized;
   }, z.string().min(1).max(100).optional()),
 });

@@ -13,8 +13,8 @@ describe('TokenBucketMiddleware', () => {
       const result = calculateRequestCost('organization.get');
 
       expect(result.routes).toHaveLength(1);
-      expect(result.routes[0].path).toBe('organization.get');
-      expect(result.routes[0].weight).toBe(3);
+      expect(result.routes[0]?.path).toBe('organization.get');
+      expect(result.routes[0]?.weight).toBe(3);
       expect(result.totalCost).toBe(3);
     });
 
@@ -29,7 +29,7 @@ describe('TokenBucketMiddleware', () => {
       const result = calculateRequestCost('unknown.route');
 
       expect(result.routes).toHaveLength(1);
-      expect(result.routes[0].weight).toBe(5); // Default weight
+      expect(result.routes[0]?.weight).toBe(5); // Default weight
       expect(result.totalCost).toBe(5);
     });
 
@@ -37,7 +37,7 @@ describe('TokenBucketMiddleware', () => {
       const result = calculateRequestCost('analytics.getLeaderboard');
 
       expect(result.routes).toHaveLength(1);
-      expect(result.routes[0].weight).toBe(20);
+      expect(result.routes[0]?.weight).toBe(20);
       expect(result.totalCost).toBe(20);
     });
 

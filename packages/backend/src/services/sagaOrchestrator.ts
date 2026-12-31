@@ -166,5 +166,3 @@ export class SagaOrchestrator<TState extends Record<string, unknown>> {
     return error instanceof Error ? error.message : String(error);
   }
 }
-
-export const sagaOrchestrator = new SagaOrchestrator();

@@ -16,9 +16,6 @@
 /** Standard Stellar decimal precision (7 for XLM, USDC-like tokens). */
 export const STELLAR_DECIMALS = 7;
 
-/** One "whole" unit in atomic form (10^7 stroops = 1 XLM). */
-export const ONE_XLM = BigInt(10 ** STELLAR_DECIMALS); // 10_000_000n
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 /** Token metadata needed for AMM calculations. */
@@ -362,20 +359,6 @@ export function formatAtomic(atomic: bigint, decimals: number): string {
   }
 
   return `${isNegative ? "-" : ""}${intPart}.${trimmedFrac}`;
-}
-
-/**
- * Convert an atomic BigInt to stroops (same for XLM-like tokens with 7 decimals).
- */
-export function toStroops(amount: string): bigint | null {
-  return parseAtomic(amount, STELLAR_DECIMALS);
-}
-
-/**
- * Convert stroops to a human-readable XLM string.
- */
-export function stroopsToXlm(stroops: bigint): string {
-  return formatAtomic(stroops, STELLAR_DECIMALS);
 }
 
 /**

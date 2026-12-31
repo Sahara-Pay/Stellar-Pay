@@ -13,7 +13,7 @@ export async function errorHandler(server: FastifyInstance) {
     const statusCode = error.statusCode || 500;
     let message = error.message || "An unexpected error occurred.";
     let errorType = "Internal Server Error";
-    let details = (error as any).validation || undefined;
+    const details = error.validation || undefined;
 
     // Custom logic
     if (error.message?.includes("timeout") || (error as any).code === "ETIMEDOUT") {

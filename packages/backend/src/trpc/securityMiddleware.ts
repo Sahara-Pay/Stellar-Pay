@@ -19,13 +19,7 @@ import { TRPCError, initTRPC } from '@trpc/server';
 import { analyzeAST } from '../utils/astParser.js';
 import { getConfigForPath, securityConfig } from '../config/securityConfig.js';
 import { logger } from '../utils/logger.js';
-import {
-  securityMetrics,
-  resetSecurityMetrics,
-  getSecurityMetrics,
-} from './securityMetrics.js';
-
-export { securityMetrics, resetSecurityMetrics, getSecurityMetrics };
+import { securityMetrics } from './securityMetrics.js';
 
 function categorizeViolation(
   reason: string,
@@ -173,5 +167,3 @@ export function buildSecurityMiddleware(tInstance: ReturnType<typeof initTRPC.cr
     }
   });
 }
-
-export const withSecurityValidation = buildSecurityMiddleware(initTRPC.create());

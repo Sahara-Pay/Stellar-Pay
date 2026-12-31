@@ -6,26 +6,23 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-export interface SSEEvent {
-  type: string;
-  data: any;
-  timestamp: number;
-}
-
 export function useSSE(url?: string) {
   const queryClient = useQueryClient();
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    const SSE_URL = url || `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001'}/api/events/stream`;
-    
+    const baseUrl =
+      process.env["NEXT_PUBLIC_API_URL"] ||
+      process.env["NEXT_PUBLIC_BACKEND_URL"] ||
+      "http://localhost:3001";
+    const SSE_URL = url || `${baseUrl}/api/events/stream`;
+
     const connect = () => {
       try {
         eventSourceRef.current = new EventSource(SSE_URL);
 
         eventSourceRef.current.onopen = () => {
-          console.log('SSE connection established');
           if (reconnectTimeoutRef.current) {
             clearTimeout(reconnectTimeoutRef.current);
             reconnectTimeoutRef.current = null;
@@ -34,53 +31,43 @@ export function useSSE(url?: string) {
 
         eventSourceRef.current.onmessage = (event) => {
           try {
-            const data = JSON.parse(event.data);
-            console.log('SSE event received:', data);
+            const parsed = JSON.parse(event.data) as { type?: string } | null;
+            const eventType =
+              typeof parsed?.type === "string" ? parsed.type : event.type;
 
-            // Handle different event types
-            if (event.type === 'payout_claimed') {
-              // Invalidate relevant React Query caches
-              queryClient.invalidateQueries({ queryKey: ['payouts'] });
-              queryClient.invalidateQueries({ queryKey: ['balance'] });
-              console.log('Invalidated payout-related caches');
+            if (eventType === "payout_claimed") {
+              queryClient.invalidateQueries({ queryKey: ["payouts"] });
+              queryClient.invalidateQueries({ queryKey: ["balance"] });
             }
 
-            if (event.type === 'funds_deposited') {
-              // Invalidate organization and budget caches
-              queryClient.invalidateQueries({ queryKey: ['organizations'] });
-              queryClient.invalidateQueries({ queryKey: ['organization'] });
-              queryClient.invalidateQueries({ queryKey: ['funding-history'] });
-              queryClient.invalidateQueries({ queryKey: ['budget'] });
-              console.log('Invalidated fund-related caches');
+            if (eventType === "funds_deposited") {
+              queryClient.invalidateQueries({ queryKey: ["organizations"] });
+              queryClient.invalidateQueries({ queryKey: ["organization"] });
+              queryClient.invalidateQueries({ queryKey: ["funding-history"] });
+              queryClient.invalidateQueries({ queryKey: ["budget"] });
             }
 
-            if (event.type === 'blockchain_event') {
-              // Invalidate all caches for any blockchain event
+            if (eventType === "blockchain_event") {
               queryClient.invalidateQueries();
-              console.log('Invalidated all caches due to blockchain event');
             }
-
           } catch (error) {
-            console.error('Error parsing SSE event:', error);
+            console.error("Error parsing SSE event:", error);
           }
         };
 
         eventSourceRef.current.onerror = (error) => {
-          console.error('SSE connection error:', error);
-          
-          // Attempt to reconnect after 5 seconds
+          console.error("SSE connection error:", error);
+
           if (reconnectTimeoutRef.current) {
             clearTimeout(reconnectTimeoutRef.current);
           }
-          
+
           reconnectTimeoutRef.current = setTimeout(() => {
-            console.log('Attempting to reconnect SSE...');
             connect();
           }, 5000);
         };
-
       } catch (error) {
-        console.error('Error creating SSE connection:', error);
+        console.error("Error creating SSE connection:", error);
       }
     };
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@5/schemas/knip.json",
+  "ignoreExportsUsedInFile": true,
   "ignore": [
-    "**/*.d.ts",
     "packages/backend/load-test.js"
   ],
   "workspaces": {

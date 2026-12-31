@@ -118,9 +118,11 @@ describe("SagaOrchestrator", () => {
 
     expect(mockPrisma.githubProfile.delete).toHaveBeenCalledWith({ where: { id: "profile-1" } });
     expect(mockPrisma.web3Identity.delete).toHaveBeenCalledWith({ where: { id: "identity-1" } });
-    expect(mockPrisma.githubProfile.delete.mock.invocationCallOrder[0]).toBeLessThan(
-      mockPrisma.web3Identity.delete.mock.invocationCallOrder[0]
-    );
+    const profileDeleteOrder = mockPrisma.githubProfile.delete.mock.invocationCallOrder[0];
+    const identityDeleteOrder = mockPrisma.web3Identity.delete.mock.invocationCallOrder[0];
+    expect(profileDeleteOrder).toBeDefined();
+    expect(identityDeleteOrder).toBeDefined();
+    expect(profileDeleteOrder!).toBeLessThan(identityDeleteOrder!);
   });
 
   it("logs explicit audit transitions for failure and compensation", async () => {

@@ -26,11 +26,6 @@ This implementation utilizes the browser's native Origin Private File System (OP
    - Loading states and error handling
    - Refetch capabilities
 
-4. **Benchmark Suite (`opfsBenchmark.ts`)**
-   - Performance comparison with IndexedDB
-   - Memory usage analysis
-   - Scalability testing
-
 ## Binary Serialization Format
 
 ### Candlestick Data Structure
@@ -117,15 +112,6 @@ Expected performance improvements over IndexedDB:
 - **Medium datasets (1K records)**: 3-5x faster  
 - **Large datasets (10K records)**: 5-10x faster
 - **Very large datasets (50K records)**: 10-20x faster
-
-### Running Benchmarks
-
-```typescript
-import { runAndDisplayBenchmarks } from '@/lib/opfsBenchmark';
-
-// Run in browser console
-await runAndDisplayBenchmarks();
-```
 
 ## Browser Compatibility
 

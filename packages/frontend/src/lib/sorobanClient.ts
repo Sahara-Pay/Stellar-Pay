@@ -6,6 +6,7 @@
 "use client";
 
 import {
+  Account,
   SorobanRpc,
   TransactionBuilder,
   Networks,
@@ -15,6 +16,7 @@ import {
   Contract,
   Keypair,
   Horizon,
+  xdr,
 } from "@stellar/stellar-sdk";
 import type { MaintainerBalance, Organization } from "./contractTypes";
 import { PrinceError, PrinceErrorMessage } from "@stellar-pay/types";
@@ -30,6 +32,21 @@ const NETWORK_PASSPHRASE =
   Networks.TESTNET;
 
 const CONTRACT_ID = process.env["NEXT_PUBLIC_CONTRACT_ID"] ?? "";
+const XDR_DEBUG_EVENT = "stellar-pay:xdr-debug";
+
+function emitXdrDebug(label: string, xdrPayload: string): void {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    try {
+      window.dispatchEvent(
+        new CustomEvent(XDR_DEBUG_EVENT, {
+          detail: { type: "unsigned", label, xdr: xdrPayload },
+        })
+      );
+    } catch {
+      // Non-critical debug instrumentation; ignore dispatch failures in restricted environments.
+    }
+  }
+}
 
 /**
  * A service class that provides a centralized client for interacting with
@@ -53,26 +70,32 @@ class SorobanClient {
   /**
    * Decodes a Soroban error from a failed transaction result or simulation.
    */
-  private _parseSorobanError(errorResponse: any): string {
+  private _parseSorobanError(errorResponse: unknown): string {
     try {
-      // Handle simulation error
-      if (errorResponse.error) {
-        return `Simulation failed: ${errorResponse.error}`;
-      }
+      if (typeof errorResponse === "object" && errorResponse !== null) {
+        const record = errorResponse as {
+          error?: unknown;
+          returnValue?: unknown;
+        };
 
-      // Handle transaction result error
-      const returnValue = errorResponse.returnValue;
-      // @ts-ignore - _arm is internal to ScVal objects in stellar-sdk
-      if (returnValue && returnValue._arm === "error") {
-        // @ts-ignore
-        const errorVal = returnValue._value;
-        // @ts-ignore
-        if (errorVal._arm === "contract") {
-          // @ts-ignore
-          const errorCode = errorVal._value as number;
-          const message = PrinceErrorMessage[errorCode as PrinceError];
-          if (message) return message;
-          return `Contract Error: ${errorCode}`;
+        // Handle simulation error
+        if (typeof record.error === "string" && record.error.length > 0) {
+          return `Simulation failed: ${record.error}`;
+        }
+
+        // Handle transaction result error
+        const returnValue = record.returnValue;
+        if (
+          returnValue instanceof xdr.ScVal &&
+          returnValue.switch().name === "scvError"
+        ) {
+          const errorVal = returnValue.error();
+          if (errorVal.switch().name === "sceContract") {
+            const errorCode = errorVal.contractCode();
+            const message = PrinceErrorMessage[errorCode as PrinceError];
+            if (message) return message;
+            return `Contract Error: ${errorCode}`;
+          }
         }
       }
 
@@ -87,7 +110,7 @@ class SorobanClient {
 
   private async _simulateContractCall(
     functionName: string,
-    args: any[]
+    args: unknown[]
   ): Promise<ReturnType<typeof scValToNative>> {
     if (!CONTRACT_ID) {
       throw new Error("NEXT_PUBLIC_CONTRACT_ID is not set. Deploy the contract first.");
@@ -95,18 +118,12 @@ class SorobanClient {
 
     const fakeKeypair = Keypair.random();
     const contract = new Contract(CONTRACT_ID);
+    const fakeAccount = new Account(fakeKeypair.publicKey(), "0");
 
-    const fakeAccount = {
-      accountId: () => fakeKeypair.publicKey(),
-      sequenceNumber: () => "0",
-      incrementSequenceNumber: () => {},
-    };
-
-    const tx = new TransactionBuilder(
-      // @ts-ignore
-      fakeAccount,
-      { fee: BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE }
-    )
+    const tx = new TransactionBuilder(fakeAccount, {
+      fee: BASE_FEE,
+      networkPassphrase: NETWORK_PASSPHRASE,
+    })
       .addOperation(
         contract.call(functionName, ...args.map((a) => nativeToScVal(a)))
       )
@@ -119,8 +136,11 @@ class SorobanClient {
       throw new Error(this._parseSorobanError(simResult));
     }
 
-    // @ts-ignore
-    return scValToNative(simResult.result?.retval);
+    const retval = simResult.result?.retval;
+    if (!retval) {
+      return undefined;
+    }
+    return scValToNative(retval);
   }
 
   // ─── Public Read API ───────────────────────────────────────────────────────────
@@ -218,22 +238,10 @@ class SorobanClient {
     }
 
     const preparedTx = SorobanRpc.assembleTransaction(tx, simResult).build();
-    const xdr = preparedTx.toXDR();
-    try {
-      // Emit a debug event so frontend debug panel can capture raw XDRs
-      // (listeners are optional and this is safe to call in browser)
-      // @ts-ignore window in Node builds will be undefined; guard at runtime
-      if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("stellar-pay:xdr-debug", {
-          detail: { type: "unsigned", label: "fund_org", xdr },
-        });
-        window.dispatchEvent(ev);
-      }
-    } catch (err) {
-      // swallow any errors — this is non-critical debug instrumentation
-    }
+    const xdrPayload = preparedTx.toXDR();
+    emitXdrDebug("fund_org", xdrPayload);
 
-    return xdr;
+    return xdrPayload;
   }
 
   public async buildClaimPayoutTransaction(userAddress: string): Promise<string> {
@@ -256,16 +264,9 @@ class SorobanClient {
     }
 
     const preparedTx = SorobanRpc.assembleTransaction(tx, simResult).build();
-    const xdr = preparedTx.toXDR();
-    try {
-      if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("stellar-pay:xdr-debug", {
-          detail: { type: "unsigned", label: "claim_payout", xdr },
-        });
-        window.dispatchEvent(ev);
-      }
-    } catch (err) {}
-    return xdr;
+    const xdrPayload = preparedTx.toXDR();
+    emitXdrDebug("claim_payout", xdrPayload);
+    return xdrPayload;
   }
 
   public async buildAllocatePayoutTransaction(
@@ -299,16 +300,9 @@ class SorobanClient {
     }
 
     const preparedTx = SorobanRpc.assembleTransaction(tx, simResult).build();
-    const xdr = preparedTx.toXDR();
-    try {
-      if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("stellar-pay:xdr-debug", {
-          detail: { type: "unsigned", label: "allocate_payout", xdr },
-        });
-        window.dispatchEvent(ev);
-      }
-    } catch (err) {}
-    return xdr;
+    const xdrPayload = preparedTx.toXDR();
+    emitXdrDebug("allocate_payout", xdrPayload);
+    return xdrPayload;
   }
 
   public async buildUpdateOrgMetadataTransaction(
@@ -339,16 +333,9 @@ class SorobanClient {
     }
 
     const preparedTx = SorobanRpc.assembleTransaction(tx, simResult).build();
-    const xdr = preparedTx.toXDR();
-    try {
-      if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("stellar-pay:xdr-debug", {
-          detail: { type: "unsigned", label: "update_org_metadata", xdr },
-        });
-        window.dispatchEvent(ev);
-      }
-    } catch (err) {}
-    return xdr;
+    const xdrPayload = preparedTx.toXDR();
+    emitXdrDebug("update_org_metadata", xdrPayload);
+    return xdrPayload;
   }
 
   /**
@@ -398,16 +385,9 @@ class SorobanClient {
     }
 
     const preparedTx = SorobanRpc.assembleTransaction(tx, simResult).build();
-    const xdr = preparedTx.toXDR();
-    try {
-      if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("stellar-pay:xdr-debug", {
-          detail: { type: "unsigned", label: "token_swap", xdr },
-        });
-        window.dispatchEvent(ev);
-      }
-    } catch (err) {}
-    return xdr;
+    const xdrPayload = preparedTx.toXDR();
+    emitXdrDebug("token_swap", xdrPayload);
+    return xdrPayload;
   }
 
   public async submitSignedTransaction(signedXdr: string): Promise<unknown> {
@@ -462,6 +442,4 @@ export const buildAllocatePayoutTransaction =
   sorobanClient.buildAllocatePayoutTransaction.bind(sorobanClient);
 export const buildUpdateOrgMetadataTransaction =
   sorobanClient.buildUpdateOrgMetadataTransaction.bind(sorobanClient);
-export const buildTokenSwapTransaction =
-  sorobanClient.buildTokenSwapTransaction.bind(sorobanClient);
 export const submitSignedTransaction = sorobanClient.submitSignedTransaction.bind(sorobanClient);

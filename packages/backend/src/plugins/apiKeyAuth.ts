@@ -8,7 +8,7 @@
  * validates organization access.
  */
 
-import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 import { ApiKeyService, type ApiKeyData } from '../services/apiKeyService.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────
@@ -59,40 +59,3 @@ export async function validateApiKey(request: FastifyRequest, reply: FastifyRepl
   // Attach API key data to request for later use
   request.apiKey = apiKeyData;
 }
-
-// ─── Authentication Guard Plugin ───────────────────────────────────────────
-
-export const apiKeyAuthPlugin: FastifyPluginAsync = async (fastify) => {
-  fastify.addHook('preHandler', validateApiKey);
-}
-
-// ─── Helper Functions ─────────────────────────────────────────────────────
-
-/**
- * Check if the authenticated API key has access to the specified organization
- * This should be used in route handlers to ensure organization-level access control
- */
-export function checkOrganizationAccess(request: any, organizationId: string): boolean {
-  return request.apiKey?.organizationId === organizationId;
-}
-
-/**
- * Middleware to ensure API key has access to the specific organization
- * Use this in routes that require organization-specific access
- */
-export async function requireOrganizationAccess(
-  request: any,
-  reply: any,
-  organizationId: string
-) {
-  if (!checkOrganizationAccess(request, organizationId)) {
-    return reply.status(403).send({
-      error: 'Forbidden',
-      message: 'API key does not have access to this organization',
-    });
-  }
-}
-
-// ─── Export ─────────────────────────────────────────────────────────────────
-
-export default apiKeyAuthPlugin;

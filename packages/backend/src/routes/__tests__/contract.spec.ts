@@ -1,9 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fastify from 'fastify';
 
-type ContractControllerMock = {
-  getOrganizations: ReturnType<typeof vi.fn>;
-};
+type ContractControllerType = typeof import('../../controllers/contractController.js').contractController;
 
 vi.mock('../../controllers/contractController.js', () => {
   return {
@@ -17,14 +15,12 @@ vi.mock('../../controllers/contractController.js', () => {
 });
 
 let app: ReturnType<typeof fastify>;
-let contractController: ContractControllerMock;
+let contractController: ContractControllerType;
 
 beforeAll(async () => {
-  // @ts-ignore
   const controllerModule = await import('../../controllers/contractController.js');
   contractController = controllerModule.contractController;
 
-  // @ts-ignore
   const routeModule = await import('../contract.js');
   app = fastify();
   app.register(routeModule.contractRoutes, { prefix: '/api/v1/contract' });

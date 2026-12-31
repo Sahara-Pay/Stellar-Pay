@@ -46,12 +46,6 @@ export function removeAllSubscriptions(connectionId: string): SubscriptionState[
   return Array.from(subs.values());
 }
 
-export function getSubscriptionsForClient(connectionId: string): SubscriptionState[] {
-  const subs = clientSubscriptions.get(connectionId);
-  if (!subs) return [];
-  return Array.from(subs.values());
-}
-
 export function restoreSubscriptions(
   oldConnectionId: string,
   newConnectionId: string,

@@ -24,15 +24,6 @@ import {
 } from '../config/rateLimitConfig.js';
 import { logger } from '../utils/logger.js';
 
-export interface TokenBucketCheckResult {
-  routes: Array<{ path: string; weight: number }>;
-  totalCost: number;
-  identifier: string;
-  allowed: boolean;
-  remainingTokens: number;
-  retryAfter: number;
-}
-
 /**
  * Parse batched tRPC route paths from the URL parameter.
  * Example: "organization.get,stats.getTVL" → ["organization.get", "stats.getTVL"]
@@ -139,46 +130,5 @@ export async function tokenBucketMiddleware(
       cost: totalCost,
       routes: routes.map((r) => ({ path: r.path, weight: r.weight })),
     });
-  }
-}
-
-/**
- * Get current rate limit status for an identifier (debugging/monitoring).
- */
-export async function getRateLimitStatus(identifier: string): Promise<{
-  identifier: string;
-  capacity: number;
-  refillRate: number;
-  currentTokens: number | null;
-  lastRefill: number | null;
-} | null> {
-  try {
-    const { getBucketState } = await import('../services/tokenBucketService.js');
-    const state = await getBucketState(identifier, {
-      capacity: tokenBucketConfig.capacity,
-      refillRate: tokenBucketConfig.refillRate,
-      keyPrefix: 'ratelimit:token_bucket',
-    });
-
-    if (!state) {
-      return {
-        identifier,
-        capacity: tokenBucketConfig.capacity,
-        refillRate: tokenBucketConfig.refillRate,
-        currentTokens: null,
-        lastRefill: null,
-      };
-    }
-
-    return {
-      identifier,
-      capacity: tokenBucketConfig.capacity,
-      refillRate: tokenBucketConfig.refillRate,
-      currentTokens: state.tokens,
-      lastRefill: state.lastRefill,
-    };
-  } catch (error) {
-    logger.error({ err: error, identifier }, 'Failed to get rate limit status');
-    return null;
   }
 }

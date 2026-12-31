@@ -25,7 +25,7 @@ describe("Stale Cache Load Tests", () => {
     vi.mocked(logger).warn = vi.fn();
     vi.mocked(logger).error = vi.fn();
     vi.mocked(evictionEngine).recordAccess = vi.fn();
-    vi.mocked(evictionEngine).getFrequency = vi.fn(() => 0);
+    vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 0);
     vi.mocked(evictionEngine).totalAccesses = 0;
     vi.mocked(evictionEngine).memoryBytes = 1600000; // 1.6 MB default
 
@@ -80,7 +80,7 @@ describe("Stale Cache Load Tests", () => {
         return JSON.stringify({ data: "stale" });
       });
       vi.mocked(safeSet).mockResolvedValue(undefined);
-      vi.mocked(evictionEngine).getFrequency = vi.fn(() => 10);
+      vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 10);
       vi.mocked(evictionEngine).totalAccesses = 100;
 
       const fetcher = vi.fn(async () => {
@@ -116,7 +116,8 @@ describe("Stale Cache Load Tests", () => {
       const promises = [];
 
       for (let i = 0; i < concurrentRequests; i++) {
-        promises.push(staleCache.get(`key-${i}`, fetcher));
+        const key = `key-${i}`;
+        promises.push(staleCache.get(key, () => fetcher(key)));
       }
 
       const startTime = Date.now();
@@ -135,8 +136,11 @@ describe("Stale Cache Load Tests", () => {
       const now = Date.now();
       const meta = JSON.stringify({ timestamp: now, version: 1 });
       
-      vi.mocked(safeGet).mockResolvedValue(JSON.stringify({ data: "cached" }));
-      vi.mocked(evictionEngine).getFrequency = vi.fn(() => 100);
+      vi.mocked(safeGet).mockImplementation(async (key) => {
+        if (key.includes("meta")) return meta;
+        return JSON.stringify({ data: "cached" });
+      });
+      vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 100);
 
       const fetcher = vi.fn();
 
@@ -157,7 +161,9 @@ describe("Stale Cache Load Tests", () => {
 
     it("should handle mixed cache hits and misses efficiently", async () => {
       let callCount = 0;
-      vi.mocked(safeGet).mockImplementation(async () => {
+      const freshMeta = JSON.stringify({ timestamp: Date.now(), version: 1 });
+      vi.mocked(safeGet).mockImplementation(async (key) => {
+        if (key.includes("meta")) return freshMeta;
         callCount++;
         if (callCount % 3 === 0) return null; // Every 3rd call is a miss
         return JSON.stringify({ data: "cached" });
@@ -219,11 +225,14 @@ describe("Stale Cache Load Tests", () => {
       const now = Date.now();
       const staleMeta = JSON.stringify({ timestamp: now - 2000, version: 1 });
       
-      vi.mocked(safeGet).mockResolvedValue(JSON.stringify({ data: "stale" }));
+      vi.mocked(safeGet).mockImplementation(async (key) => {
+        if (key.includes("meta")) return staleMeta;
+        return JSON.stringify({ data: "stale" });
+      });
       vi.mocked(safeSet).mockResolvedValue(undefined);
       
       // High frequency should increase refresh probability
-      vi.mocked(evictionEngine).getFrequency = vi.fn(() => 100);
+      vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 100);
       vi.mocked(evictionEngine).totalAccesses = 1000;
 
       const fetcher = vi.fn(async () => {
@@ -232,10 +241,8 @@ describe("Stale Cache Load Tests", () => {
       });
 
       // Run multiple times to observe probabilistic behavior
-      const results = [];
       for (let i = 0; i < 20; i++) {
-        const result = await staleCache.get(`hot-key-${i}`, fetcher);
-        results.push(result);
+        await staleCache.get(`hot-key-${i}`, fetcher);
         // Wait for potential background refresh
         await new Promise(resolve => setTimeout(resolve, 15));
       }
@@ -249,11 +256,14 @@ describe("Stale Cache Load Tests", () => {
       const now = Date.now();
       const staleMeta = JSON.stringify({ timestamp: now - 2000, version: 1 });
       
-      vi.mocked(safeGet).mockResolvedValue(JSON.stringify({ data: "stale" }));
+      vi.mocked(safeGet).mockImplementation(async (key) => {
+        if (key.includes("meta")) return staleMeta;
+        return JSON.stringify({ data: "stale" });
+      });
       vi.mocked(safeSet).mockResolvedValue(undefined);
       
       // Low frequency should decrease refresh probability
-      vi.mocked(evictionEngine).getFrequency = vi.fn(() => 1);
+      vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 1);
       vi.mocked(evictionEngine).totalAccesses = 1000;
 
       const fetcher = vi.fn(async () => {
@@ -349,9 +359,12 @@ describe("Stale Cache Load Tests", () => {
       const now = Date.now();
       const staleMeta = JSON.stringify({ timestamp: now - 2000, version: 1 });
       
-      vi.mocked(safeGet).mockResolvedValue(JSON.stringify({ data: "stale" }));
+      vi.mocked(safeGet).mockImplementation(async (key) => {
+        if (key.includes("meta")) return staleMeta;
+        return JSON.stringify({ data: "stale" });
+      });
       vi.mocked(safeSet).mockResolvedValue(undefined);
-      vi.mocked(evictionEngine).getFrequency = vi.fn(() => 100);
+      vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 100);
       vi.mocked(evictionEngine).totalAccesses = 1000;
 
       let fetcherCallCount = 0;
@@ -422,9 +435,12 @@ describe("Stale Cache Load Tests", () => {
       const now = Date.now();
       const staleMeta = JSON.stringify({ timestamp: now - 2000, version: 1 });
       
-      vi.mocked(safeGet).mockResolvedValue(JSON.stringify({ data: "stale" }));
+      vi.mocked(safeGet).mockImplementation(async (key) => {
+        if (key.includes("meta")) return staleMeta;
+        return JSON.stringify({ data: "stale" });
+      });
       vi.mocked(safeSet).mockResolvedValue(undefined);
-      vi.mocked(evictionEngine).getFrequency = vi.fn(() => 100);
+      vi.mocked(evictionEngine).getFrequency = vi.fn((_cacheKey: string) => 100);
       vi.mocked(evictionEngine).totalAccesses = 1000;
 
       const fetcher = vi.fn(async () => {

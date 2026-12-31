@@ -2,6 +2,7 @@
 
 #[cfg(any(test, feature = "testutils"))]
 extern crate std;
+#[cfg(test)]
 extern crate alloc;
 
 mod token_interface;
@@ -2931,7 +2932,7 @@ impl PayoutRegistry {
         let mut pop_arr = [0u8; 48];
         pop.copy_into_slice(&mut pop_arr);
 
-        if !bls_verifier::verify_pop(&pk_arr, &pop_arr) {
+        if !bls_verifier::verify_pop(&env, &pk_arr, &pop_arr) {
             panic_with_error!(&env, PrinceError::InvalidPoP);
         }
 
@@ -2942,7 +2943,7 @@ impl PayoutRegistry {
             .get(&agg_key)
             .unwrap_or([0u8; 96]);
 
-        let updated_agg = bls_verifier::aggregate_pk(&current_agg, &pk_arr)
+        let updated_agg = bls_verifier::aggregate_pk(&env, &current_agg, &pk_arr)
             .unwrap_or_else(|| panic_with_error!(&env, PrinceError::InvalidPoP));
 
         env.storage().persistent().set(&agg_key, &updated_agg);
@@ -2987,7 +2988,7 @@ impl PayoutRegistry {
         // The message is the payout_id (converted to bytes)
         let msg_buf = payout_id.to_be_bytes();
 
-        let verified = bls_verifier::verify_aggregated(&sig_arr, &agg_pk, &msg_buf);
+        let verified = bls_verifier::verify_aggregated(&env, &sig_arr, &agg_pk, &msg_buf);
 
         if verified {
             env.events().publish(

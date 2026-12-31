@@ -55,7 +55,7 @@ describe("txSimulationService", () => {
   });
 
   it("does not call RPC when XDR is invalid", async () => {
-    const rpc = getSorobanRpcClient() as {
+    const rpc = getSorobanRpcClient() as unknown as {
       simulateTransaction: ReturnType<typeof vi.fn>;
     };
     await simulateTransactionDryRun({ transactionXdr: "garbage" });

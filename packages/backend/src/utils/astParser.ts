@@ -247,7 +247,9 @@ export function analyzeAST(
           // entire payload, not just the first flagged key.
         }
       }
-    }    if (fullConfig.detectSuspiciousKeys) {
+    }
+
+    if (fullConfig.detectSuspiciousKeys) {
       // Object-literal `__proto__: {...}` silently mutates the prototype and
       // never appears in Object.keys(), so check the prototype directly on
       // every plain object (not only key-less ones) to catch the attack.
@@ -279,8 +281,9 @@ export function analyzeAST(
           const nestedValue = (value as Record<string, unknown>)[key];
           if (typeof nestedValue === 'object' && nestedValue !== null && !Array.isArray(nestedValue)) {
             for (const subKey of Object.keys(nestedValue)) {
+              const prefix = path ? `${path}.` : '';
               const subPath = fullConfig.trackPaths
-                ? `${path ? `${path}.` : ''}${key}.${subKey}`
+                ? `${prefix}${key}.${subKey}`
                 : '';
               traverse(
                 (nestedValue as Record<string, unknown>)[subKey],
@@ -307,28 +310,26 @@ export function analyzeAST(
 
       const nested = (value as Record<string, unknown>)[key];
 
-      if (fullConfig.detectMonotonousStructures) {
+      if (fullConfig.detectMonotonousStructures && keys.length === 1 && keys[0] === key) {
         // A node whose ONLY key equals the key we arrived through continues
         // (or starts) a monotonous chain. The final level may hold a primitive
         // (e.g. `{a: {a: "leaf"}}`), so we count the key itself — not only
         // nested objects — to avoid an off-by-one on the recorded depth.
-        if (keys.length === 1 && keys[0] === key) {
-          const newChain =
-            monotonousKeyChain.length > 0 && monotonousKeyChain[monotonousKeyChain.length - 1] === key
-              ? [...monotonousKeyChain, key]
-              : [key];
-          if (newChain.length >= fullConfig.monotonousThreshold) {
-            result.monotonousDepth = Math.max(result.monotonousDepth, newChain.length);
-            if (result.isSafe) {
-              result.isSafe = false;
-              result.reason = `Monotonous structure detected: key "${key}" repeated ${newChain.length} levels deep (synthetic attack pattern)`;
-            }
+        const newChain =
+          monotonousKeyChain.length > 0 && monotonousKeyChain[monotonousKeyChain.length - 1] === key
+            ? [...monotonousKeyChain, key]
+            : [key];
+        if (newChain.length >= fullConfig.monotonousThreshold) {
+          result.monotonousDepth = Math.max(result.monotonousDepth, newChain.length);
+          if (result.isSafe) {
+            result.isSafe = false;
+            result.reason = `Monotonous structure detected: key "${key}" repeated ${newChain.length} levels deep (synthetic attack pattern)`;
           }
-          const propPath = fullConfig.trackPaths ? (path ? `${path}.${key}` : key) : '';
-          traverse(nested, currentDepth + 1, propPath, currentQueryDepth, newChain);
-          if (hardStop) return;
-          continue;
         }
+        const propPath = fullConfig.trackPaths ? (path ? `${path}.${key}` : key) : '';
+        traverse(nested, currentDepth + 1, propPath, currentQueryDepth, newChain);
+        if (hardStop) return;
+        continue;
       }
 
       const propertyPath = fullConfig.trackPaths

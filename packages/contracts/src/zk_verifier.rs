@@ -725,11 +725,6 @@ pub fn multi_pairing(pairs: &[(G1Point, G2Point)]) -> Option<Fp12> {
         let l2 = eval_line(lambda2, nx, ny, px, py);
         f = fp12_mul(f, l2);
     }
-    #[cfg(test)]
-    {
-        extern crate std;
-        std::println!("Rust f after main loop: {}", fp12_to_hex(f));
-    }
     // Final Exponentiation
     // Easy part
     let f1 = fp12_conjugate(f);
@@ -952,37 +947,5 @@ pub fn verify_groth16(
         (alpha, neg_beta),
     ];
 
-    #[cfg(test)]
-    {
-        let e_ab = multi_pairing(&[(p_a, p_b)]).unwrap_or(Fp12::ONE);
-        let e_l_gamma = multi_pairing(&[(l, gamma)]).unwrap_or(Fp12::ONE);
-        let e_c_delta = multi_pairing(&[(p_c, delta)]).unwrap_or(Fp12::ONE);
-        let e_alpha_beta = multi_pairing(&[(alpha, beta)]).unwrap_or(Fp12::ONE);
-        let rhs = fp12_mul(e_l_gamma, fp12_mul(e_c_delta, e_alpha_beta));
-
-        extern crate std;
-        std::println!("e_ab: {}", fp12_to_hex(e_ab));
-        std::println!("rhs: {}", fp12_to_hex(rhs));
-        std::println!("e_ab == rhs: {}", e_ab == rhs);
-    }
-
-    match multi_pairing(&pairs) {
-        Some(res) => {
-            #[cfg(test)]
-            {
-                extern crate std;
-                std::println!("res: {}", fp12_to_hex(res));
-                std::println!("res == ONE: {}", res == Fp12::ONE);
-            }
-            res == Fp12::ONE
-        }
-        None => {
-            #[cfg(test)]
-            {
-                extern crate std;
-                std::println!("multi_pairing returned None!");
-            }
-            false
-        }
-    }
+    matches!(multi_pairing(&pairs), Some(res) if res == Fp12::ONE)
 }

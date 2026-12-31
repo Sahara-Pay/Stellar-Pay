@@ -46,35 +46,3 @@ export function GlassButton({ variant = "primary", className, children, ...props
     </button>
   );
 }
-
-type PrimaryButtonProps =
-  | (Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className"> & {
-      href: string;
-      children: ReactNode;
-      className?: string;
-    })
-  | (Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
-      href?: undefined;
-      children: ReactNode;
-      className?: string;
-    });
-
-type SecondaryButtonProps =
-  | (Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className"> & {
-      href: string;
-      children: ReactNode;
-      className?: string;
-    })
-  | (Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
-      href?: undefined;
-      children: ReactNode;
-      className?: string;
-    });
-
-export function PrimaryButton(props: PrimaryButtonProps) {
-  return <GlassButton variant="primary" {...props} />;
-}
-
-export function SecondaryButton(props: SecondaryButtonProps) {
-  return <GlassButton variant="secondary" {...props} />;
-}

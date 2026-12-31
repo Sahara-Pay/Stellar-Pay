@@ -55,26 +55,6 @@ export interface ClientOverrides {
   workerURL: URL | null;
 }
 
-// ── Lazy-browser-only singleton accessor ────────────────────────────────────
-
-/** Holds the lazily-created singleton (browser only). */
-let cached: CryptoSandboxClient | null = null;
-
-/**
- * Returns a lazily-instantiated sandbox bound to `window`. Only exists in
- * the browser (`typeof window !== 'undefined'`). Throws clearly on SSR.
- */
-export async function getCryptoSandbox(options: CryptoSandboxOptions = {}): Promise<CryptoSandboxClient> {
-  if (typeof window === 'undefined') {
-    throw new Error('CryptoSandbox is browser-only.');
-  }
-  if (!cached) {
-    cached = new CryptoSandboxClient(options);
-    await cached.initialize();
-  }
-  return cached;
-}
-
 export function hasCryptoSandbox(): boolean {
   if (typeof window === 'undefined') return false;
   if (typeof SharedArrayBuffer === 'undefined') return false;
@@ -281,7 +261,6 @@ export class CryptoSandboxClient {
     } catch {
       // ignore.
     }
-    cached = null;
   }
 
   // ── Internal helpers ─────────────────────────────────────────────────────

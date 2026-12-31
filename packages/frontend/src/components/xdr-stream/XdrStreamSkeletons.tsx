@@ -33,13 +33,3 @@ export function HeaderSkeleton() {
     </div>
   );
 }
-
-export function StatsBarSkeleton() {
-  return (
-    <div className="flex gap-4 animate-pulse">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="h-4 w-20 rounded bg-white/10" />
-      ))}
-    </div>
-  );
-}

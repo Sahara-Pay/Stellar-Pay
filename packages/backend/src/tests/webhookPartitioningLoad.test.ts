@@ -8,10 +8,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   WebhookPartitionRouter,
-  createEmptyWebhookBatch,
   type WebhookBatch,
-  type WebhookEventBatchRow,
-  type WebhookDeliveryLogBatchRow,
 } from "../services/webhookPartitionRouter.js";
 
 describe("Webhook Partitioning Load Tests", () => {
@@ -121,7 +118,7 @@ describe("Webhook Partitioning Load Tests", () => {
     it("should handle priority-based batching", async () => {
       const priorities = ["low", "normal", "high", "critical"] as const;
       const batch: WebhookBatch = {
-        events: priorities.flatMap((priority, i) =>
+        events: priorities.flatMap((priority) =>
           Array.from({ length: 25 }, (_, j) => ({
             organizationId: "org-1",
             eventType: "payout_claimed",

@@ -32,9 +32,7 @@ vi.mock("../utils/horizonFallback.js", () => ({
     if (typeof status === "number" && status >= 500) return true;
     if (status === 429) return true;
     const msg = (err.message ?? "").toLowerCase();
-    if (msg.includes("timeout") || msg.includes("timed out")) return true;
-    if (msg.includes("fetch failed")) return true;
-    return false;
+    return msg.includes("timeout") || msg.includes("timed out") || msg.includes("fetch failed");
   }),
   HorizonFallbackProvider: vi.fn().mockImplementation(() => mockFallbackInstance),
 }));
@@ -82,9 +80,7 @@ describe("StellarService Horizon fallback integration", () => {
         if (typeof status === "number" && status >= 500) return true;
         if (status === 429) return true;
         const msg = (err.message ?? "").toLowerCase();
-        if (msg.includes("timeout") || msg.includes("timed out")) return true;
-        if (msg.includes("fetch failed")) return true;
-        return false;
+        return msg.includes("timeout") || msg.includes("timed out") || msg.includes("fetch failed");
       }),
       HorizonFallbackProvider: vi.fn().mockImplementation(() => mockFallbackInstance),
     }));

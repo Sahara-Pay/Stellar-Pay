@@ -7,14 +7,18 @@ const config: Config = {
   tagline: "Stellar-Native Multi-Organization Payout Registry",
   favicon: "img/favicon.ico",
 
-  url: "https://docs.tradeflow.app",
+  url: "https://docs.stellar-pay.io",
   baseUrl: "/",
 
   organizationName: "Sahara-Pay",
   projectName: "Stellar-Pay",
 
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "warn",
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: "warn",
+    },
+  },
 
   i18n: {
     defaultLocale: "en",

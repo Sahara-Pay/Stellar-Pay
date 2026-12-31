@@ -40,7 +40,6 @@
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import {
   predictPostSwapBalances,
-  predictPostSwapReserves,
   computeSwapOutput,
   validateSwapConstraints,
 } from "@/lib/fractionalSwapMath";
@@ -427,7 +426,3 @@ export function useOptimisticSwap(
     reset: mutation.reset,
   };
 }
-
-// ── Re-exports ────────────────────────────────────────────────────────────────
-
-export { predictPostSwapBalances, predictPostSwapReserves };

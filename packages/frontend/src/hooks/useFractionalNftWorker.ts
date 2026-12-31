@@ -122,7 +122,6 @@ export function useFractionalNftWorker(): FractionalNftWorkerHandle {
     if (msg.type === "LAYERS_RESULT") {
       const { type, requestId, ...payload } = msg;
       settleInflight(inflightLayers.current, requestId, { layers: payload.layers as NFTVisualLayer[] });
-      return;
     }
   }, []);
 
@@ -303,7 +302,7 @@ export function useFractionalNftWorker(): FractionalNftWorkerHandle {
     }
   }
 
-  const handle = useMemo<FractionalNftWorkerHandle>(
+  return useMemo<FractionalNftWorkerHandle>(
     () => ({
       get isReady() {
         return isReadyRef.current;
@@ -314,8 +313,6 @@ export function useFractionalNftWorker(): FractionalNftWorkerHandle {
     }),
     [render, computeSlices, generateLayers]
   );
-
-  return handle;
 }
 
 // ── Fallback implementations (used when Worker is unavailable) ──────────────

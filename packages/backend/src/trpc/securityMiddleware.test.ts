@@ -287,20 +287,20 @@ describe("analyzeAST – risk scoring", () => {
 describe("middleware logic + metrics – array size violation", () => {
   it("increments totalRequests and blockedRequests", () => {
     const oversized = Array.from({ length: 200 }, (_, i) => String(i));
-    try { runMiddlewareLogic(oversized); } catch { }
+    expect(() => runMiddlewareLogic(oversized)).toThrow(TRPCError);
     expect(securityMetrics.totalRequests).toBe(1);
     expect(securityMetrics.blockedRequests).toBe(1);
   });
 
   it("increments arraySizeExceeded violation counter", () => {
     const oversized = Array.from({ length: 200 }, (_, i) => String(i));
-    try { runMiddlewareLogic(oversized); } catch { }
+    expect(() => runMiddlewareLogic(oversized)).toThrow(TRPCError);
     expect(securityMetrics.violations.arraySizeExceeded).toBe(1);
   });
 
   it("records the path in blockedByPath", () => {
     const oversized = Array.from({ length: 200 }, (_, i) => String(i));
-    try { runMiddlewareLogic(oversized, "org.list"); } catch { }
+    expect(() => runMiddlewareLogic(oversized, "org.list")).toThrow(TRPCError);
     expect(securityMetrics.blockedByPath.get("org.list")).toBe(1);
   });
 
@@ -315,7 +315,7 @@ describe("middleware logic + metrics – array size violation", () => {
   it("accumulates per-path count across multiple calls", () => {
     const oversized = Array.from({ length: 200 }, (_, i) => String(i));
     for (let i = 0; i < 3; i++) {
-      try { runMiddlewareLogic(oversized, "batch"); } catch { }
+      expect(() => runMiddlewareLogic(oversized, "batch")).toThrow(TRPCError);
     }
     expect(securityMetrics.blockedByPath.get("batch")).toBe(3);
   });
@@ -323,7 +323,7 @@ describe("middleware logic + metrics – array size violation", () => {
 
 describe("middleware logic + metrics – depth violation", () => {
   it("increments depthExceeded and blockedRequests", () => {
-    try { runMiddlewareLogic(buildDeepObject(50)); } catch { }
+    expect(() => runMiddlewareLogic(buildDeepObject(50))).toThrow(TRPCError);
     expect(securityMetrics.blockedRequests).toBe(1);
     expect(securityMetrics.violations.depthExceeded).toBe(1);
   });
@@ -337,7 +337,7 @@ describe("middleware logic + metrics – circular reference violation", () => {
   it("increments circularReference and blockedRequests", () => {
     const obj: Record<string, unknown> = { name: "test" };
     obj["self"] = obj;
-    try { runMiddlewareLogic(obj); } catch { }
+    expect(() => runMiddlewareLogic(obj)).toThrow(TRPCError);
     expect(securityMetrics.blockedRequests).toBe(1);
     expect(securityMetrics.violations.circularReference).toBe(1);
   });
@@ -345,7 +345,7 @@ describe("middleware logic + metrics – circular reference violation", () => {
 
 describe("middleware logic + metrics – suspicious key violation", () => {
   it("increments suspiciousKeyPattern and blockedRequests", () => {
-    try { runMiddlewareLogic({ __proto__: { admin: true } }); } catch { }
+    expect(() => runMiddlewareLogic({ __proto__: { admin: true } })).toThrow(TRPCError);
     expect(securityMetrics.blockedRequests).toBe(1);
     expect(securityMetrics.violations.suspiciousKeyPattern).toBe(1);
   });
@@ -362,7 +362,7 @@ describe("middleware logic + metrics – suspicious key violation", () => {
 describe("middleware logic + metrics – monotonous structure violation", () => {
   it("increments monotonousStructure and blockedRequests", () => {
     const monotonous = { a: { a: { a: { a: { a: "leaf" } } } } };
-    try { runMiddlewareLogic(monotonous); } catch { }
+    expect(() => runMiddlewareLogic(monotonous)).toThrow(TRPCError);
     expect(securityMetrics.blockedRequests).toBe(1);
     expect(securityMetrics.violations.monotonousStructure).toBe(1);
   });
@@ -375,7 +375,7 @@ describe("middleware logic + metrics – deep query selection violation", () => 
         a: { select: { b: { select: { c: { select: { d: { select: { e: true } } } } } } } },
       },
     };
-    try { runMiddlewareLogic(deepSelect); } catch { }
+    expect(() => runMiddlewareLogic(deepSelect)).toThrow(TRPCError);
     expect(securityMetrics.blockedRequests).toBe(1);
     expect(securityMetrics.violations.deepQuerySelection).toBe(1);
   });

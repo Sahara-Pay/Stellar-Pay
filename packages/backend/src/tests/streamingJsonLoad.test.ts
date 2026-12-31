@@ -139,8 +139,11 @@ describe("Streaming JSON Load Tests", () => {
 
       // Performance should scale reasonably with size
       // Larger payloads should not cause exponential time increase
-      expect(durations[1]).toBeLessThan(durations[0] * 20); // 10x size, <20x time
-      expect(durations[2]).toBeLessThan(durations[1] * 20); // 10x size, <20x time
+      expect(durations[0]).toBeDefined();
+      expect(durations[1]).toBeDefined();
+      expect(durations[2]).toBeDefined();
+      expect(durations[1]!).toBeLessThan(Math.max(durations[0]!, 1) * 20); // 10x size, <20x time
+      expect(durations[2]!).toBeLessThan(Math.max(durations[1]!, 1) * 20); // 10x size, <20x time
     });
   });
 
@@ -331,7 +334,7 @@ describe("Streaming JSON Load Tests", () => {
 
     it("should handle validation errors gracefully", async () => {
       const schema = {
-        safeParse: vi.fn((data: unknown) => ({
+        safeParse: vi.fn((_data: unknown) => ({
           success: false,
           error: { issues: [{ path: ["test"], message: "Invalid" }] },
         })),
@@ -484,8 +487,8 @@ describe("Streaming JSON Load Tests", () => {
           write: vi.fn(),
           end: vi.fn(),
           headersSent: false,
-        },
-      } as unknown as ServerResponse;
+        } as unknown as ServerResponse,
+      };
 
       const largeResults = Array.from({ length: 1000 }, (_, i) => ({
         organizationId: `org-${i}`,
@@ -516,8 +519,8 @@ describe("Streaming JSON Load Tests", () => {
           write: vi.fn(),
           end: vi.fn(),
           headersSent: false,
-        },
-      } as unknown as ServerResponse;
+        } as unknown as ServerResponse,
+      };
 
       const concurrentBatches = 10;
       const operations = [];

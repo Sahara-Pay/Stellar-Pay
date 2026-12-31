@@ -12,10 +12,7 @@ mod tests {
     pub(crate) struct Setup {
         pub(crate) env: Env,
         pub(crate) client: PayoutRegistryClient<'static>,
-        #[allow(dead_code)]
         pub(crate) protocol_admin: Address,
-        #[allow(dead_code)]
-        pub(crate) token_admin: Address,
         pub(crate) token: token::StellarAssetClient<'static>,
     }
 
@@ -41,7 +38,6 @@ mod tests {
             env,
             client,
             protocol_admin,
-            token_admin,
             token: token_client,
         }
     }

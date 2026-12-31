@@ -12,12 +12,8 @@ crate-type = ["cdylib"]
 
 # ── Runtime Dependencies ──────────────────────────────────────────────────────
 [dependencies]
-# Official Soroban SDK — Protocol 22 compatible.
+# Official Soroban SDK — Protocol 22 compatible (includes native BLS12-381 host crypto).
 soroban-sdk = { version = "22.0.0" }
-
-# BLS12-381 pairing-friendly elliptic curve for signature aggregation.
-# Used for massive multi-sig DAO approvals to reduce gas costs.
-bls12_381_plus = { version = "0.8", default-features = false, features = ["groups", "pairings", "hashing"] }
 sha2 = { version = "0.10", default-features = false }
 
 [features]
@@ -28,6 +24,7 @@ testutils = ["soroban-sdk/testutils"]
 # The "testutils" feature unlocks Address::generate(), mock_all_auths(), etc.
 [dev-dependencies]
 soroban-sdk = { version = "22.0.0", features = ["testutils"] }
+bls12_381_plus = { version = "0.8", default-features = false, features = ["groups", "pairings", "hashing"] }
 proptest = "1.6.0"
 rand = "0.8"
 rand_core = "0.6"

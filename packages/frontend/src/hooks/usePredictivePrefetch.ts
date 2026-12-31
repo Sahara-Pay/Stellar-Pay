@@ -72,31 +72,3 @@ export function usePredictivePrefetch({
     engineRef.current?.setTargets(targets);
   }, [targets]);
 }
-
-/**
- * Build a target from an element ref + prefetch callback.
- * Captures the element for IntersectionObserver fallback on mobile.
- */
-export function targetFromElement(
-  id: string,
-  el: Element | null | undefined,
-  prefetch: PrefetchTarget["prefetch"],
-): PrefetchTarget | null {
-  if (!el) return null;
-  return {
-    id,
-    getRect: () => {
-      if (!el.isConnected) return null;
-      const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return null;
-      return {
-        left: r.left,
-        top: r.top,
-        right: r.right,
-        bottom: r.bottom,
-      };
-    },
-    getElement: () => (el.isConnected ? el : null),
-    prefetch,
-  };
-}

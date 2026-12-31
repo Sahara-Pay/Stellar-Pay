@@ -38,7 +38,14 @@ describe('tRPC Server Differential Sync Integration', () => {
   });
 
   it('should return the full payload on the first request and cache the state', async () => {
-    const mockOrg = { id: 'org_abc', name: 'ABC Corp', admins: ['addr_1'] };
+    const mockOrg = {
+      id: 'org_abc',
+      name: 'ABC Corp',
+      admin: 'addr_1',
+      budgetStroops: '10000000',
+      budgetXlm: '1.0000000',
+      admins: ['addr_1'],
+    };
     mockReadOrgDetails.mockResolvedValueOnce(mockOrg);
 
     const response = await server.inject({
@@ -58,7 +65,14 @@ describe('tRPC Server Differential Sync Integration', () => {
   });
 
   it('should return no_change if client provides the matching state hash', async () => {
-    const mockOrg = { id: 'org_abc', name: 'ABC Corp', admins: ['addr_1'] };
+    const mockOrg = {
+      id: 'org_abc',
+      name: 'ABC Corp',
+      admin: 'addr_1',
+      budgetStroops: '10000000',
+      budgetXlm: '1.0000000',
+      admins: ['addr_1'],
+    };
     mockReadOrgDetails.mockResolvedValueOnce(mockOrg);
 
     // Compute expected hash of the mockOrg state
@@ -88,7 +102,14 @@ describe('tRPC Server Differential Sync Integration', () => {
   });
 
   it('should return a diff patch if the state has changed and client sends previous hash', async () => {
-    const orgV1 = { id: 'org_abc', name: 'ABC Corp', admins: ['addr_1'] };
+    const orgV1 = {
+      id: 'org_abc',
+      name: 'ABC Corp',
+      admin: 'addr_1',
+      budgetStroops: '10000000',
+      budgetXlm: '1.0000000',
+      admins: ['addr_1'],
+    };
     mockReadOrgDetails.mockResolvedValueOnce(orgV1);
 
     // Initial request to get V1 hash and cache it
@@ -101,7 +122,14 @@ describe('tRPC Server Differential Sync Integration', () => {
     const v1Hash = v1Body.hash;
 
     // Mock V2 of organization state
-    const orgV2 = { id: 'org_abc', name: 'New ABC Corp', admins: ['addr_1', 'addr_2'] };
+    const orgV2 = {
+      id: 'org_abc',
+      name: 'New ABC Corp',
+      admin: 'addr_1',
+      budgetStroops: '10000000',
+      budgetXlm: '1.0000000',
+      admins: ['addr_1', 'addr_2'],
+    };
     mockReadOrgDetails.mockResolvedValueOnce(orgV2);
     
     // Clear organization caching key in Redis to bypass internal cache

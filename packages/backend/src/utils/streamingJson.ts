@@ -73,27 +73,6 @@ export function streamJsonArray<T>(
 }
 
 /**
- * Stream a wrapped envelope `{ metadata, data: Array<Item> }`.
- *
- * The frontend receives EXACTLY the same JSON shape as:
- *
- *     JSON.stringify({ metadata: {...}, data: [item,...] })
- *
- * But we never materialize that 50 MB string.  Metadata is written first
- * from a single small stringify (it's always small by contract), then the
- * `,` data-prefix, then the item-stream, then the closing braces.
- */
-export function streamJsonEnvelope<Meta, Item>(
-  replyRaw: ServerResponse,
-  metadata: Meta,
-  items: Item[],
-  opts: StreamOptions = {},
-): Promise<void> {
-  const source = new ChunkedEnvelopeReadable(metadata, items, opts);
-  return pipeToResponse(replyRaw, source, opts);
-}
-
-/**
  * Stream a wrapped envelope where `items` are produced asynchronously by a
  * Prisma `findMany` cursor loop — the most common case for "paginated
  * ledger histories" that are really "the entire table in pages stitched
@@ -198,90 +177,23 @@ class ChunkedArrayReadable<T> extends Readable {
   }
 }
 
-class ChunkedEnvelopeReadable<Meta, Item> extends Readable {
-  private idx = 0;
-  private buf = '';
-  private cumulative = 0;
-  private readonly metadata: Meta;
-  private readonly items: Item[];
-  private readonly opts: StreamOptions;
-  private headerEmitted = false;
-
-  constructor(metadata: Meta, items: Item[], opts: StreamOptions) {
-    super({ encoding: opts.encoding ?? 'utf8' });
-    this.metadata = metadata;
-    this.items = items;
-    this.opts = opts;
-  }
-
-  override _read(): void {
-    if (!this.headerEmitted) {
-      const metaStr = JSON.stringify(this.metadata);
-      // Strip trailing `}` so we can append `,"data":[...],`
-      if (metaStr.endsWith('}')) {
-        this.buf += metaStr.slice(0, -1);
-      } else {
-        this.buf += '{'; // fallback — never happens in valid JSON
-        this.buf += metaStr.slice(1, -1);
-      }
-      this.buf += ',"data":[';
-      this.headerEmitted = true;
-      if (Buffer.byteLength(this.buf) >= FLUSH_THRESHOLD_BYTES) {
-        this.flushIfNeeded(true);
-      }
-    }
-    while (this.idx < this.items.length) {
-      if (this.idx > 0) this.buf += ',';
-      const itemStr = JSON.stringify(this.items[this.idx]);
-      this.idx += 1;
-      if (itemStr.length >= ITEM_CHUNK_BYTES) {
-        this.flushIfNeeded(true);
-        for (const chunk of sliceString(itemStr, ITEM_CHUNK_BYTES)) {
-          this.push(chunk, this.opts.encoding);
-        }
-      } else {
-        this.buf += itemStr;
-        if (Buffer.byteLength(this.buf) >= FLUSH_THRESHOLD_BYTES) {
-          this.flushIfNeeded(true);
-        }
-      }
-      if (!this.readableFlowing) return;
-    }
-    this.buf += ']}';
-    this.flushIfNeeded(true);
-    this.push(null);
-  }
-
-  private flushIfNeeded(force: boolean): void {
-    if (!force && Buffer.byteLength(this.buf) < FLUSH_THRESHOLD_BYTES) return;
-    if (this.buf.length === 0) return;
-    const n = Buffer.byteLength(this.buf);
-    this.cumulative += n;
-    this.opts.onFlush?.(n, this.cumulative);
-    this.push(this.buf, this.opts.encoding);
-    this.buf = '';
-  }
-}
-
 async function pipeToResponse(
   replyRaw: ServerResponse,
   source: Readable,
   opts: StreamOptions,
 ): Promise<void> {
-  if (!opts.skipHeaders) {
-    if (!replyRaw.headersSent) {
-      replyRaw.setHeader('Content-Type', opts.contentType ?? 'application/json; charset=utf-8');
-      replyRaw.setHeader('Transfer-Encoding', 'chunked');
-      replyRaw.setHeader('X-Json-Streamed', '1'); // fingerprint for tests
-      if (opts.filename) {
-        replyRaw.setHeader(
-          'Content-Disposition',
-          `attachment; filename="${encodeURIComponent(opts.filename)}"`,
-        );
-      }
-      // Prevent any proxy layer from buffering the whole response.
-      replyRaw.setHeader('X-Accel-Buffering', 'no');
+  if (!opts.skipHeaders && !replyRaw.headersSent) {
+    replyRaw.setHeader('Content-Type', opts.contentType ?? 'application/json; charset=utf-8');
+    replyRaw.setHeader('Transfer-Encoding', 'chunked');
+    replyRaw.setHeader('X-Json-Streamed', '1'); // fingerprint for tests
+    if (opts.filename) {
+      replyRaw.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${encodeURIComponent(opts.filename)}"`,
+      );
     }
+    // Prevent any proxy layer from buffering the whole response.
+    replyRaw.setHeader('X-Accel-Buffering', 'no');
   }
 
   // An explicit Transform that does nothing keeps us compatible with

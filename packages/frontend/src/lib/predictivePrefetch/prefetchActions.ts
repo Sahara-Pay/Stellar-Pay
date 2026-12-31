@@ -79,11 +79,3 @@ export async function prefetchOrganizationIntent(
 
   await Promise.allSettled([orgBundle, fundingHistory, trpcOrg]);
 }
-
-/**
- * Warm the Fund Org modal path: dynamic JS chunk before mousedown.
- */
-export async function prefetchFundOrgIntent(signal?: AbortSignal): Promise<void> {
-  if (signal?.aborted) return;
-  await import("@/components/FundOrgModal");
-}

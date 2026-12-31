@@ -194,7 +194,7 @@ export class OrganizationService {
     const maintainerAddresses = await stellarService.readMaintainers(orgId);
     
     // Fetch all balances in parallel to avoid waterfalls
-    const balanceResults = await Promise.all(
+    return Promise.all(
       maintainerAddresses.map(async (address) => {
         const stroops = await stellarService.readClaimableBalance(address);
         return {
@@ -204,8 +204,6 @@ export class OrganizationService {
         };
       })
     );
-
-    return balanceResults;
   }
 
   async getOrgBudget(orgId: string) {

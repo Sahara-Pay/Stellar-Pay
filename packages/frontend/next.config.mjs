@@ -22,7 +22,7 @@ const pwaConfig = withPWA({
   // Only cache GET requests — never cache POST/wallet/webhook endpoints.
   runtimeCaching: [
     {
-      urlPattern: /^https:\/\/api\.tradeflow\.app\/orgs/,
+      urlPattern: /^https:\/\/api\.stellar-pay\.io\/orgs/,
       handler: "NetworkFirst",
       options: {
         cacheName: "api-orgs",
@@ -129,13 +129,10 @@ const nextConfig = {
   },
 
   // Webpack — required so modules that use Node.js built-ins (like `stellar-sdk`)
-  // degrade gracefully in the browser bundle.
+  // degrade gracefully in the browser bundle, and ESM-style .js imports resolve
+  // to .ts/.tsx files (needed for @stellar-pay/types which uses "type": "module").
   webpack: (config) => {
     config.resolve = config.resolve ?? {};
-    config.resolve.extensionAlias = {
-      ...config.resolve.extensionAlias,
-      ".js": [".js", ".ts", ".tsx"],
-    };
     config.resolve.fallback = {
       ...config.resolve.fallback,
       fs: false,
@@ -143,8 +140,6 @@ const nextConfig = {
       tls: false,
       crypto: false,
     };
-    // Allow ESM-style .js imports to resolve to .ts files
-    // (needed for @stellar-pay/types which uses "type": "module").
     config.resolve.extensionAlias = {
       ...config.resolve.extensionAlias,
       ".js": [".ts", ".tsx", ".js", ".jsx"],

@@ -458,9 +458,6 @@ export class WebhookPartitionRouter {
   }
 }
 
-/** Default singleton bound to the shared Prisma client. */
-export const webhookPartitionRouter = new WebhookPartitionRouter();
-
 // ─── Internal Helpers ───────────────────────────────────────────────────────
 
 /**

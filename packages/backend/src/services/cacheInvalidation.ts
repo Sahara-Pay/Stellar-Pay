@@ -25,12 +25,3 @@ export async function invalidateOnTransactionEvent(): Promise<void> {
     safeDel(trpcCacheKeys.analyticsLeaderboard()),
   ]);
 }
-
-/** Invalidate organization detail caches after on-chain org state changes. */
-export async function invalidateOrganizationCaches(orgId: string): Promise<void> {
-  await Promise.all([
-    safeDel(`org_details:${orgId}`),
-    safeDel(trpcCacheKeys.organizationGet(orgId)),
-    safeDel(`org:${orgId}`),
-  ]);
-}

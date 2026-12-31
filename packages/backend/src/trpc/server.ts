@@ -139,6 +139,10 @@ export async function configureTRPC(server: FastifyInstance) {
           });
         }
 
+        if (reply.sent || reply.raw.headersSent || reply.raw.writableEnded) {
+          return reply;
+        }
+
         return reply.send(result);
       } catch (error) {
         logger.error({ err: error, path }, 'tRPC HTTP request failed');

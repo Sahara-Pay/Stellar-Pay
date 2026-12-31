@@ -64,7 +64,7 @@ export class ErrorBoundary extends React.Component<
                         className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center"
                     >
                         <p className="mb-3 text-sm text-red-300">
-                            This section couldn't load.
+                            This section couldn&apos;t load.
                         </p>
                         <button
                             type="button"
@@ -139,5 +139,3 @@ export class ErrorBoundary extends React.Component<
         return this.props.children;
     }
 }
-
-export default ErrorBoundary;

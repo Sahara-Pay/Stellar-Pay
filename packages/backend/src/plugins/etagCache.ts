@@ -76,5 +76,3 @@ const etagCachePluginFn: FastifyPluginAsync = async (server) => {
 // onSend hook would never run for sibling routes (like `/trpc/:path`)
 // registered on the same instance after this plugin.
 export const etagCachePlugin = fp(etagCachePluginFn, { name: "etag-cache" });
-
-export default etagCachePlugin;

@@ -9,6 +9,8 @@ import { useFreighter } from "@/hooks/useFreighter";
 import { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/getDictionary";
 import type { Dictionary } from "@/lib/getDictionary";
+import { readOrganization } from "@/lib/sorobanClient";
+import type { Organization } from "@/lib/contractTypes";
 
 interface DashboardPageProps {
   params: {
@@ -23,6 +25,7 @@ function DashboardPageInner({ dictionary, lang }: { dictionary: Dictionary; lang
 
   // ── State ─────────────────────────────────────────────────────────────────
   const [orgIdInput, setOrgIdInput] = useState("");
+  const [organization, setOrganization] = useState<Organization | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,10 +38,10 @@ function DashboardPageInner({ dictionary, lang }: { dictionary: Dictionary; lang
     setError(null);
 
     try {
-      // Placeholder for actual organization lookup
-      console.log("Looking up organization:", id);
-      // TODO: Implement actual organization lookup logic
+      const org = await readOrganization(id);
+      setOrganization(org);
     } catch (err) {
+      setOrganization(null);
       setError(err instanceof Error ? err.message : "Failed to lookup organization");
     } finally {
       setIsLoading(false);
@@ -128,6 +131,15 @@ function DashboardPageInner({ dictionary, lang }: { dictionary: Dictionary; lang
             {error && (
               <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-red-400">
                 {error}
+              </div>
+            )}
+
+            {organization && (
+              <div className="mt-4 rounded-lg border border-white/10 bg-white/5 p-4 text-sm text-white">
+                <div className="font-semibold">{organization.name}</div>
+                <div className="mt-1 font-mono text-xs text-white/60">
+                  ID: {organization.id} · Admin: {organization.admin}
+                </div>
               </div>
             )}
           </div>

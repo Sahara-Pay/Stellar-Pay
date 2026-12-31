@@ -20,7 +20,6 @@ vi.mock("../utils/logger.js", () => ({ logger: mockLogger }));
 // these tests because we always inject a mock db, so a bare stub is enough.
 vi.mock("./db.js", () => ({ prisma: {} }));
 
-import { Prisma } from "@prisma/client";
 import {
   createEmptyBatch,
   batchHasRows,
@@ -227,7 +226,7 @@ describe("batch helpers", () => {
 
 describe("IndexerBulkUpsertService.flush", () => {
   let executeRaw: ReturnType<typeof vi.fn>;
-  let transaction: ReturnType<typeof vi.fn>;
+  let transaction: ReturnType<typeof vi.fn<[fn: (tx: unknown) => Promise<unknown>], Promise<unknown>>>;
 
   beforeEach(() => {
     vi.clearAllMocks();

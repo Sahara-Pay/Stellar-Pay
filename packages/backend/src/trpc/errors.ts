@@ -110,11 +110,3 @@ export function badRequest(message: string, cause?: unknown): TRPCError {
 export function notFound(message: string, cause?: unknown): TRPCError {
   return new TRPCError({ code: "NOT_FOUND", message, cause });
 }
-
-export function internalError(cause?: unknown): TRPCError {
-  return new TRPCError({
-    code: "INTERNAL_SERVER_ERROR",
-    message: GENERIC_INTERNAL_MESSAGE,
-    cause,
-  });
-}

@@ -129,6 +129,3 @@ export const trpcClient = createTRPCProxyClient<AppRouter>({
     }),
   ],
 });
-
-// Export the client for use in components
-export default trpcClient;

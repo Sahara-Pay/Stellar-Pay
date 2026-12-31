@@ -63,6 +63,16 @@ function toWebhookEventData(data: Record<string, unknown>): WebhookEventData {
   return data as WebhookEventData;
 }
 
+export type WebhookBatchIngestResult = {
+  success: boolean;
+  message: string;
+  queuedCount: number;
+  failedCount: number;
+  errors?: Array<{ webhookIndex: number; error: string }>;
+  batchId: string | undefined;
+  processingTimeMs: number;
+};
+
 // Batch webhook ingestion schema for high-throughput scenarios
 const webhookBatchIngestSchema = z.object({
   webhooks: z.array(webhookIngestSchema).min(1).max(100),
@@ -148,7 +158,7 @@ export const webhookRouter = t.router({
    */
   ingestBatch: t.procedure
     .input(webhookBatchIngestSchema)
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async ({ input, ctx }): Promise<WebhookBatchIngestResult> => {
       const startTime = Date.now();
       const { webhooks, batchId, processingMode } = input;
       
@@ -178,7 +188,7 @@ export const webhookRouter = t.router({
           });
           
           // Use non-blocking stringify for response to prevent event loop blocking
-          const response = {
+          const response: WebhookBatchIngestResult = {
             success: true,
             message: "Webhooks queued for fire-and-forget processing",
             queuedCount: webhooks.length,
@@ -188,14 +198,10 @@ export const webhookRouter = t.router({
           };
           
           // For large responses, use streaming to avoid blocking
-          if (webhooks.length > 50) {
-            // Stream the response if we have many webhooks
-            if (ctx.reply?.raw) {
-              await streamWebhookBatchResults(ctx.reply.raw, (async function* gen() {
-                yield response;
-              }()), {});
-              return;
-            }
+          if (webhooks.length > 50 && ctx.reply?.raw) {
+            await streamWebhookBatchResults(ctx.reply.raw, (async function* gen() {
+              yield response;
+            }()), {});
           }
           
           return response;
@@ -228,14 +234,14 @@ export const webhookRouter = t.router({
           }
         }
         
-        const response = {
+        const response: WebhookBatchIngestResult = {
           success: errors.length === 0,
           message: errors.length === 0 
             ? "All webhooks queued successfully" 
             : `Processed with ${errors.length} errors`,
           queuedCount: successCount,
           failedCount: errors.length,
-          errors: errors.length > 0 ? errors : undefined,
+          ...(errors.length > 0 ? { errors } : {}),
           batchId,
           processingTimeMs: Date.now() - startTime,
         };
@@ -245,7 +251,6 @@ export const webhookRouter = t.router({
           await streamWebhookBatchResults(ctx.reply.raw, (async function* gen() {
             yield response;
           }()), {});
-          return;
         }
         
         return response;
@@ -300,5 +305,3 @@ export const webhookRouter = t.router({
       };
     }),
 });
-
-export type WebhookRouter = typeof webhookRouter;

@@ -87,7 +87,7 @@ npm run dev:infra
 #    then set CONTRACT_ID in .env and NEXT_PUBLIC_CONTRACT_ID in packages/frontend/.env
 
 # 5. Apply database migrations
-cd packages/backend && npx prisma migrate deploy && cd ../..
+cd packages/backend && npx prisma migrate deploy --schema=prisma/schema && cd ../..
 
 # 6. Run the backend and frontend together
 npm run dev
@@ -109,6 +109,7 @@ Copy `.env.example` to `.env`. The most important values:
 | `CONTRACT_ID` | Deployed `PayoutRegistry` contract | empty, set after deploy |
 | `DATABASE_URL` | PostgreSQL connection string | local Docker database |
 | `REDIS_URL` | Redis connection string | `redis://localhost:6379` |
+| `JWT_SECRET` | Backend JWT signing secret (>= 32 chars in production) | local dev secret |
 | `PORT` / `WS_PORT` | Backend HTTP / WebSocket ports | `3001` / `3002` |
 
 The frontend has its own `packages/frontend/.env.example` (all `NEXT_PUBLIC_*`).
@@ -130,9 +131,11 @@ the same step as deployment so nobody else can initialize your instance first.
 
 ```bash
 npm test                 # all packages via Turborepo
+npm run typecheck        # TypeScript typecheck across all workspaces
 npm run lint             # lint all packages
 npm run test:readmes     # checks each package has a README
 cd packages/contracts && cargo test
+cd packages/amm-math && cargo test
 ```
 
 Frontend end-to-end tests use Playwright (`packages/frontend/e2e`).

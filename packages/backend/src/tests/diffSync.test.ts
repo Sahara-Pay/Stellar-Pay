@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compare, cyrb53, deterministicStringify } from '../trpc/diff.js';
-import { applyPatch } from '../../../frontend/src/trpc/diff.js';
+import { applyPatch, compare, cyrb53, deterministicStringify } from '../trpc/diff.js';
 
 describe('tRPC Differential Sync Hashing & Diffing', () => {
   it('should generate deterministic serialization regardless of key ordering', () => {
