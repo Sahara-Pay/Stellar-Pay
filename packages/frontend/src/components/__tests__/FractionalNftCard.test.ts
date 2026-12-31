@@ -12,7 +12,7 @@ import {
   buildSampleNftBatch,
   runNftLoadSimulator,
 } from "@/lib/nftSampleData";
-import type { FractionalShare, OwnershipSlice } from "@very-prince/types";
+import type { FractionalShare, OwnershipSlice } from "@stellar-pay/types";
 
 // Mirror the card's pure helpers.
 function hashSeed(s: string): number {
@@ -43,8 +43,7 @@ function isEquivalentSnapshot(a: any, b: any): boolean {
       return false;
     }
   }
-  if (a.layers?.length !== b.layers?.length) return false;
-  return true;
+  return a.layers?.length === b.layers?.length;
 }
 
 function buildOwnershipSummary(slices: readonly OwnershipSlice[]): string {

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document explains the internationalization implementation for the Very-prince Next.js dashboard. The implementation follows Next.js App Router best practices and uses React Server Components for optimal performance.
+This document explains the internationalization implementation for the Stellar-Pay Next.js dashboard. The implementation follows Next.js App Router best practices and uses React Server Components for optimal performance.
 
 ## Architecture
 
@@ -63,7 +63,7 @@ Each dictionary file contains nested translation keys organized by feature:
     "github": "View on GitHub"
   },
   "home": {
-    "title": "Very-prince — Stellar Payout Registry",
+    "title": "Stellar-Pay — Stellar Payout Registry",
     "hero_title": "Open Source"
   },
   "dashboard": {

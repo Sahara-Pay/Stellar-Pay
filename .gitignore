@@ -22,12 +22,20 @@ target/
 # ─── TypeScript ──────────────────────────────────────────────────────────────
 *.tsbuildinfo
 
-# ─── Logs ────────────────────────────────────────────────────────────────────
+# ─── Logs & Scratch Outputs ──────────────────────────────────────────────────
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 *.log
+*_output.txt
+*.tmp
+*.bak
+.kimchi/
+
+# ─── Python (Terraform Lambda helpers) ───────────────────────────────────────
+__pycache__/
+*.py[cod]
 
 # ─── OS & Editor ─────────────────────────────────────────────────────────────
 .DS_Store

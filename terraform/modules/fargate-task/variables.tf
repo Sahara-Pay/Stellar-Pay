@@ -7,7 +7,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 variable "family" {
-  description = "Task definition family (e.g. \"very-prince-backend\")."
+  description = "Task definition family (e.g. \"stellar-pay-backend\")."
   type        = string
 
   validation {

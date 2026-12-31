@@ -1,6 +1,6 @@
 # Contracts Package
 
-The contracts package contains the Soroban smart contract implementation for the Very-Prince payout registry. It manages multi-organization funding, escrow-style public budgets, and maintainer payout allocation logic.
+The contracts package contains the Soroban smart contract implementation for the Stellar-Pay payout registry. It manages multi-organization funding, escrow-style public budgets, and maintainer payout allocation logic.
 
 ## What this package does
 

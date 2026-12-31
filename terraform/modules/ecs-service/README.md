@@ -52,7 +52,7 @@ Declarative Terraform module for an AWS ECS service running on Fargate. The task
 ```hcl
 module "ecs_service" {
   source             = "./modules/ecs-service"
-  name               = "very-prince-backend"
+  name               = "stellar-pay-backend"
   cluster_id         = module.ecs_cluster.cluster_id
   cluster_name       = module.ecs_cluster.cluster_name
   log_group_name     = module.cloudwatch_logs.log_group_name

@@ -20,7 +20,7 @@ const mockGetPublicKey = freighterApi.getPublicKey as any;
 const mockGetNetwork = freighterApi.getNetwork as any;
 const mockSignTransaction = freighterApi.signTransaction as any;
 
-const SESSION_KEY = 'very-prince.wallet-session';
+const SESSION_KEY = 'stellar-pay.wallet-session';
 
 function mockSuccessfulFreighter(publicKey = 'GABC123', network: 'PUBLIC' | 'TESTNET' = 'TESTNET') {
   mockIsConnected.mockResolvedValue(true);

@@ -536,7 +536,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "Initialized"),
             ),
             (token, admins.len(), threshold),
@@ -768,7 +768,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "HumanityVerified"),
             ),
             (human, proof.verified_at),
@@ -789,7 +789,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "HumanityRevoked"),
             ),
             human,
@@ -862,7 +862,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "QfPoolFunded"),
             ),
             (from, amount, new_pool),
@@ -956,7 +956,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "QfContributed"),
             ),
             (project_id, contributor, amount, stats.weight),
@@ -1127,7 +1127,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "QfDistributed"),
             ),
             distributed_total,
@@ -1198,7 +1198,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "org_registered"),
             ),
             (id.clone(), admin.clone()),
@@ -1261,7 +1261,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "OrgMetadataUpdated"),
             ),
             (id, metadata_cid),
@@ -1317,7 +1317,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "OrgFunded"),
             ),
             (org_id, from, amount),
@@ -1368,7 +1368,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "AdminAdded"),
             ),
             (org_id, new_admin),
@@ -1426,7 +1426,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "AdminRemoved"),
             ),
             (org_id, admin_to_remove),
@@ -1571,7 +1571,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "OrgFunded"),
             ),
             (org_id, from, amount),
@@ -1631,7 +1631,7 @@ impl PayoutRegistry {
         // Effects: consume nonce and update payout accounting before transfer.
         Self::verify_and_consume_nonce(&env, &maintainer, expected_nonce);
         payout.claimed_amount = vested_total;
-        payout.amount = payout.amount - amount_to_claim;
+        payout.amount -= amount_to_claim;
         env.storage().persistent().set(&balance_key, &payout);
         env.storage().persistent().extend_ttl(
             &balance_key,
@@ -1650,7 +1650,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "PayoutClaimed"),
             ),
             (maintainer, amount_to_claim),
@@ -1776,7 +1776,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "QfContributed"),
             ),
             (project_id, contributor, amount, stats.weight),
@@ -1855,7 +1855,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "MaintainerAdded"),
             ),
             (org_id, maintainer),
@@ -2009,11 +2009,9 @@ impl PayoutRegistry {
                 panic_with_error!(&env, PrinceError::AmountExceedsLimit);
             }
 
-            if i > 0 {
-                if t.unlock_timestamp < last_ts {
-                    // Non-monotonic vesting schedule
-                    panic_with_error!(&env, PrinceError::InvalidAmount);
-                }
+            if i > 0 && t.unlock_timestamp < last_ts {
+                // Non-monotonic vesting schedule
+                panic_with_error!(&env, PrinceError::InvalidAmount);
             }
 
             total = total
@@ -2070,7 +2068,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "PayoutAllocated"),
             ),
             (org_id, maintainer, amount),
@@ -2234,7 +2232,7 @@ impl PayoutRegistry {
 
         // Effects: update payout accounting before external token transfer.
         payout.claimed_amount = vested_total;
-        payout.amount = payout.amount - amount_to_claim;
+        payout.amount -= amount_to_claim;
         env.storage().persistent().set(&balance_key, &payout);
         env.storage().persistent().extend_ttl(
             &balance_key,
@@ -2255,7 +2253,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "PayoutClaimed"),
             ),
             (maintainer, amount_to_claim),
@@ -2292,7 +2290,7 @@ impl PayoutRegistry {
         // Emit pause event
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "ProtocolPaused"),
             ),
             env.ledger().timestamp(),
@@ -2322,7 +2320,7 @@ impl PayoutRegistry {
         // Emit unpause event
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "ProtocolUnpaused"),
             ),
             env.ledger().timestamp(),
@@ -2349,7 +2347,7 @@ impl PayoutRegistry {
             .set(&DataKey::PendingAdmin, &new_admin);
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "AdminProposed"),
             ),
             new_admin,
@@ -2388,7 +2386,7 @@ impl PayoutRegistry {
         env.storage().persistent().remove(&DataKey::PendingAdmin);
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "admin_transferred"),
             ),
             new_admin,
@@ -2423,7 +2421,7 @@ impl PayoutRegistry {
         // Emit upgrade event
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "ContractUpgraded"),
             ),
             (new_wasm_hash, env.ledger().timestamp()),
@@ -2518,7 +2516,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "VaultDeposit"),
             ),
             (from, assets, shares_minted, new_total_shares, new_total_assets),
@@ -2599,7 +2597,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "VaultWithdraw"),
             ),
             (from, shares, assets_returned, new_total_shares, new_total_assets),
@@ -2684,7 +2682,7 @@ impl PayoutRegistry {
         env.storage().persistent().set(&key, &state_root);
 
         env.events().publish(
-            (Symbol::new(&env, "VeryPrince"), Symbol::new(&env, "HeaderRegistered")),
+            (Symbol::new(&env, "StellarPay"), Symbol::new(&env, "HeaderRegistered")),
             (chain_id, block_number, state_root),
         );
     }
@@ -2746,12 +2744,12 @@ impl PayoutRegistry {
 
         // Copy Soroban Bytes into fixed stack arrays byte-by-byte.
         let mut key_slice = [0u8; MAX_KEY];
-        for i in 0..key_len {
-            key_slice[i] = key.get(i as u32).unwrap_or(0);
+        for (i, slot) in key_slice.iter_mut().enumerate().take(key_len) {
+            *slot = key.get(i as u32).unwrap_or(0);
         }
         let mut val_slice = [0u8; MAX_VAL];
-        for i in 0..val_len {
-            val_slice[i] = expected_value.get(i as u32).unwrap_or(0);
+        for (i, slot) in val_slice.iter_mut().enumerate().take(val_len) {
+            *slot = expected_value.get(i as u32).unwrap_or(0);
         }
 
         let root_arr: [u8; 32] = state_root.into();
@@ -2800,7 +2798,7 @@ impl PayoutRegistry {
 
         // ── Emit success event ────────────────────────────────────────────────
         env.events().publish(
-            (Symbol::new(&env, "VeryPrince"), Symbol::new(&env, "ProofVerified")),
+            (Symbol::new(&env, "StellarPay"), Symbol::new(&env, "ProofVerified")),
             (chain_id, verified.block_number),
         );
 
@@ -2841,8 +2839,8 @@ impl PayoutRegistry {
             panic_with_error!(&env, PrinceError::NotAuthorized);
         }
         let mut key_slice = [0u8; MAX_KEY];
-        for i in 0..key_len {
-            key_slice[i] = key.get(i as u32).unwrap_or(0);
+        for (i, slot) in key_slice.iter_mut().enumerate().take(key_len) {
+            *slot = key.get(i as u32).unwrap_or(0);
         }
         let root_arr: [u8; 32] = state_root.into();
 
@@ -2898,8 +2896,8 @@ impl PayoutRegistry {
             panic_with_error!(&env, PrinceError::NotAuthorized);
         }
         let mut buf = [0u8; MAX_LEN];
-        for i in 0..dlen {
-            buf[i] = data.get(i as u32).unwrap_or(0);
+        for (i, slot) in buf.iter_mut().enumerate().take(dlen) {
+            *slot = data.get(i as u32).unwrap_or(0);
         }
         let hash = keccak::keccak256(&buf[..dlen]);
         BytesN::from_array(&env, &hash)
@@ -2956,7 +2954,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "BlsSignerRegistered"),
             ),
             (dao_id, public_key),
@@ -2994,7 +2992,7 @@ impl PayoutRegistry {
         if verified {
             env.events().publish(
                 (
-                    Symbol::new(&env, "VeryPrince"),
+                    Symbol::new(&env, "StellarPay"),
                     Symbol::new(&env, "BlsApprovalVerified"),
                 ),
                 (dao_id, payout_id),
@@ -3029,7 +3027,7 @@ impl PayoutRegistry {
         env.invoke_contract::<()>(
             &receiver,
             &Symbol::new(&env, "execute_flash_mint"),
-            (amount.clone(), args).into_val(&env),
+            (amount, args).into_val(&env),
         );
 
         token_interface::sac_burn(&env, &token_addr, &receiver, &amount);
@@ -3045,7 +3043,7 @@ impl PayoutRegistry {
         }
         
         env.events().publish(
-            (Symbol::new(&env, "VeryPrince"), Symbol::new(&env, "FlashMint")),
+            (Symbol::new(&env, "StellarPay"), Symbol::new(&env, "FlashMint")),
             (receiver, amount),
         );
     }
@@ -3098,7 +3096,7 @@ impl PayoutRegistry {
         env.storage().persistent().extend_ttl(&vault_key, PERSISTENT_LIFETIME_THRESHOLD, PERSISTENT_BUMP_AMOUNT);
 
         env.events().publish(
-            (Symbol::new(&env, "VeryPrince"), Symbol::new(&env, "VaultCreated")),
+            (Symbol::new(&env, "StellarPay"), Symbol::new(&env, "VaultCreated")),
             (owner, amount, maturity_date),
         );
     }
@@ -3135,7 +3133,7 @@ impl PayoutRegistry {
         token_client.transfer(&env.current_contract_address(), &owner, &amount);
 
         env.events().publish(
-            (Symbol::new(&env, "VeryPrince"), Symbol::new(&env, "VaultClaimed")),
+            (Symbol::new(&env, "StellarPay"), Symbol::new(&env, "VaultClaimed")),
             (owner, amount, maturity_date),
         );
     }
@@ -3252,7 +3250,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "FlashLoanFeeSet"),
             ),
             (admin, fee_bps),
@@ -3369,7 +3367,7 @@ impl PayoutRegistry {
         // ── 7. Emit event ────────────────────────────────────────────────────
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "FlashLoan"),
             ),
             (receiver, amount, fee, required_repayment),
@@ -3446,7 +3444,7 @@ impl PayoutRegistry {
 
         env.events().publish(
             (
-                Symbol::new(&env, "VeryPrince"),
+                Symbol::new(&env, "StellarPay"),
                 Symbol::new(&env, "CapabilityConsumed"),
             ),
             (caller, action_tag, expiry_ledger),

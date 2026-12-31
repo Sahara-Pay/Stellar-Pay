@@ -1,9 +1,9 @@
 
-# Very-Prince Infrastructure Architecture
+# Stellar-Pay Infrastructure Architecture
 
 ## Overview
 
-This document describes the AWS infrastructure provisioned via Terraform for the very-prince backend service and its Next.js static-asset CDN. The infrastructure enables CloudWatch log aggregation, metric alarms, dashboards, SNS alert notifications for an ECS Fargate cluster, global delivery of immutable frontend bundles, and automated lifecycle management for RDS snapshots.
+This document describes the AWS infrastructure provisioned via Terraform for the Stellar-Pay backend service and its Next.js static-asset CDN. The infrastructure enables CloudWatch log aggregation, metric alarms, dashboards, SNS alert notifications for an ECS Fargate cluster, global delivery of immutable frontend bundles, and automated lifecycle management for RDS snapshots.
 
 ```mermaid
 flowchart TD
@@ -11,28 +11,28 @@ flowchart TD
         subgraph VPC["VPC"]
             subgraph Private["Private Subnets"]
                 ECS["ECS Fargate Cluster\n(Container Insights Enabled)"]
-                Service["ECS Service\nvery-prince-backend"]
+                Service["ECS Service\nstellar-pay-backend"]
                 Task["Fargate Tasks\n(CPU: 512, Mem: 1024 MiB)"]
             end
             
             subgraph Monitoring["Monitoring"]
-                CWLogs["CloudWatch Log Group\n/ecs/very-prince-backend"]
+                CWLogs["CloudWatch Log Group\n/ecs/stellar-pay-backend"]
                 CWDashboard["CloudWatch Dashboard"]
                 CWAlerts["CloudWatch Alarms\nCPU ≥ 80%, Memory ≥ 80%"]
-                SNSTopic["SNS Topic\nvery-prince-shared-critical-alerts"]
+                SNSTopic["SNS Topic\nstellar-pay-shared-critical-alerts"]
                 Email["Email Subscriptions"]
             end
         end
         
         State["Terraform State\nS3 + DynamoDB"]
-        StateBucket["S3 Bucket\nvery-prince-terraform-state\n(KMS SSE, versioning,\nSSL-only bucket policy)"]
-        LockTable["DynamoDB Table\nvery-prince-terraform-locks\n(Pay-per-request,\nLockID hash key,\nPITR + SSE)"]
+        StateBucket["S3 Bucket\nstellar-pay-terraform-state\n(KMS SSE, versioning,\nSSL-only bucket policy)"]
+        LockTable["DynamoDB Table\nstellar-pay-terraform-locks\n(Pay-per-request,\nLockID hash key,\nPITR + SSE)"]
         State --- StateBucket
         State --- LockTable
         
         subgraph DataProtection["Data Protection"]
-            EBRule["EventBridge Rule\nvery-prince-shared-prune-schedule"]
-            PruneLambda["Lambda Function\nvery-prince-shared-prune-snapshots"]
+            EBRule["EventBridge Rule\nstellar-pay-shared-prune-schedule"]
+            PruneLambda["Lambda Function\nstellar-pay-shared-prune-snapshots"]
             Snapshots["Manual RDS DB / Cluster\nSnapshots"]
         end
     end
@@ -40,8 +40,8 @@ flowchart TD
     Jenkins["Pipeline\n detect-changes → targeted builds → terraform"] -->|terraform apply| State
     Jenkins -->|Detect Changed Packages (git diff)| ChangedPkgs["Changed packages"]
     ChangedPkgs -->|intersect DEPLOYABLE_PACKAGES| ToBuild["Packages to build"]
-    ToBuild -->|parallel: backend| BackendImage["Backend image\nvery-prince-backend:$BUILD_NUMBER"]
-    ToBuild -->|parallel: frontend| FrontendImage["Frontend image\nvery-prince-frontend:$BUILD_NUMBER"]
+    ToBuild -->|parallel: backend| BackendImage["Backend image\nstellar-pay-backend:$BUILD_NUMBER"]
+    ToBuild -->|parallel: frontend| FrontendImage["Frontend image\nstellar-pay-frontend:$BUILD_NUMBER"]
     BackendImage -->|TURBO_FILTER --build-arg| DockerBackend["Dockerfile: turbo prune + filter"]
     FrontendImage -->|TURBO_FILTER --build-arg| DockerFrontend["Dockerfile: turbo prune + filter"]
     BackendImage -->|Trivy: fail on HIGH/CRITICAL CVEs| SecurityGate{"Security gate"}
@@ -57,7 +57,7 @@ flowchart TD
 
 ## Terraform State Management
 
-The very-prince Terraform state lives in Amazon S3 and is protected against
+The Stellar-Pay Terraform state lives in Amazon S3 and is protected against
 concurrent writes by a DynamoDB-backed lock table. The same root module
 provisions both resources on the first bootstrap run, then subsequent plans
 and applies read/write state remotely with serialized locking.
@@ -66,9 +66,9 @@ and applies read/write state remotely with serialized locking.
 
 | Resource | Type | Name | Notes |
 |---|---|---|---|
-| State bucket | `aws_s3_bucket` | `very-prince-terraform-state` | Versioning enabled, KMS SSE with bucket key, public access fully blocked |
+| State bucket | `aws_s3_bucket` | `stellar-pay-terraform-state` | Versioning enabled, KMS SSE with bucket key, public access fully blocked |
 | Bucket policy | `aws_s3_bucket_policy` | (attached to state bucket) | Denies any `s3:*` action when `aws:SecureTransport = false` |
-| Lock table | `aws_dynamodb_table` | `very-prince-terraform-locks` | `PAY_PER_REQUEST`, `LockID` (String) hash key, PITR + SSE enabled |
+| Lock table | `aws_dynamodb_table` | `stellar-pay-terraform-locks` | `PAY_PER_REQUEST`, `LockID` (String) hash key, PITR + SSE enabled |
 
 ### Bootstrap workflow (first-time only)
 
@@ -124,7 +124,7 @@ DynamoDB locking is enforced on every run.
 - Optional ALB target group attachment
 
 ### CloudWatch Logs (`terraform/modules/cloudwatch-logs/`)
-- Log group: `/ecs/very-prince-backend`
+- Log group: `/ecs/stellar-pay-backend`
 - 30-day retention (configurable)
 - KMS encryption (AWS-managed)
 
@@ -140,7 +140,7 @@ DynamoDB locking is enforced on every run.
 - Log ingestion volume & bytes
 
 ### SNS Topics (`terraform/modules/sns-topics/`)
-- Topic: `very-prince-shared-critical-alerts`
+- Topic: `stellar-pay-shared-critical-alerts`
 - Email subscriptions from `alert_email_addresses` variable
 - CloudWatch alarm publishing policy
 
@@ -153,8 +153,8 @@ DynamoDB locking is enforced on every run.
 
 ### RDS Snapshot Lifecycle (`terraform/modules/rds-snapshot-lifecycle/`)
 - **Purpose**: prune orphaned manual RDS DB snapshots and DB cluster snapshots that are older than the configured retention period to reduce storage costs.
-- **Trigger**: EventBridge rule (`very-prince-shared-prune-schedule`) on the `rds_snapshot_prune_schedule` expression (default `rate(1 day)`).
-- **Compute**: Python 3.11 Lambda (`very-prince-shared-prune-snapshots`) that paginates through `DescribeDBSnapshots` and `DescribeDBClusterSnapshots` with `SnapshotType = "manual"`, compares `SnapshotCreateTime` to the retention cutoff, and calls `DeleteDBSnapshot` / `DeleteDBClusterSnapshot`.
+- **Trigger**: EventBridge rule (`stellar-pay-shared-prune-schedule`) on the `rds_snapshot_prune_schedule` expression (default `rate(1 day)`).
+- **Compute**: Python 3.11 Lambda (`stellar-pay-shared-prune-snapshots`) that paginates through `DescribeDBSnapshots` and `DescribeDBClusterSnapshots` with `SnapshotType = "manual"`, compares `SnapshotCreateTime` to the retention cutoff, and calls `DeleteDBSnapshot` / `DeleteDBClusterSnapshot`.
 - **IAM**: least-privilege inline policy only (no AWS-managed policy attachments). `rds:DescribeDBSnapshots`/`rds:DescribeDBClusterSnapshots` use `Resource: "*"` because RDS does not support resource-level permissions for Describe actions; `rds:DeleteDBSnapshot`/`rds:DeleteDBClusterSnapshot` are scoped to this account/region's `snapshot:*` and `cluster-snapshot:*` ARNs respectively, and CloudWatch Logs permissions are scoped to this function's own `/aws/lambda/...` log group.
 - **Configuration as code**:
   - `rds_snapshot_retention_days` (default `7`) — days to keep manual snapshots
@@ -169,7 +169,7 @@ DynamoDB locking is enforced on every run.
 4. SNS delivers to email subscribers (and any HTTPS/Lambda endpoints added manually)
 5. Dashboard visualizes all metrics in single pane
 6. Browser requests for `/_next/static/*` are served from the nearest CloudFront edge; cache misses are signed and fetched from the private S3 origin.
-7. Jenkins passes `--filter=@very-prince/backend...` and `--filter=@very-prince/frontend...` into the respective Docker builds. Turborepo builds each deployable workspace with only its workspace dependencies before Jenkins scans the backend image with Trivy and Terraform can apply changes.
+7. Jenkins passes `--filter=@stellar-pay/backend...` and `--filter=@stellar-pay/frontend...` into the respective Docker builds. Turborepo builds each deployable workspace with only its workspace dependencies before Jenkins scans the backend image with Trivy and Terraform can apply changes.
 8. EventBridge invokes the snapshot pruning Lambda on its configured schedule; the Lambda deletes manual RDS snapshots older than `rds_snapshot_retention_days`.
 
 ## Jenkins Pipeline (`Jenkinsfile`)
@@ -178,7 +178,7 @@ The pipeline uses a two-level filter strategy for maximal build efficiency:
 
 1. **Pipeline-level package detection** (Detect Changed Packages stage): runs `git diff --name-only <merge-base>`, maps file paths to workspace packages (`packages/backend/`, `packages/frontend/`), then intersects with `DEPLOYABLE_PACKAGES`. Only changed packages trigger their respective Docker build branches.
 
-2. **Dockerfile-level Turborepo filter** (`--build-arg TURBO_FILTER`): each Dockerfile receives `TURBO_FILTER=--filter=@very-prince/<pkg>...`. Inside the container, `npx turbo run build ${TURBO_FILTER}` scopes the task graph to the target workspace + its transitive workspace deps. Combined with `turbo prune --docker`, only the relevant lockfile subset is used.
+2. **Dockerfile-level Turborepo filter** (`--build-arg TURBO_FILTER`): each Dockerfile receives `TURBO_FILTER=--filter=@stellar-pay/<pkg>...`. Inside the container, `npx turbo run build ${TURBO_FILTER}` scopes the task graph to the target workspace + its transitive workspace deps. Combined with `turbo prune --docker`, only the relevant lockfile subset is used.
 
 
 Console timestamps make the duration of each parallel image branch visible in Jenkins. Compare the Backend and Frontend branch durations against a baseline for the same dependency-cache state; the filtered task graph omits unrelated packages, while the existing BuildKit registry cache retains reusable dependency and Turbo layers.
@@ -200,21 +200,21 @@ Set `asset_bucket_name` to the existing private S3 bucket that receives the Next
 
 ### Accessing Dashboard
 ```
-https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards:name=very-prince-shared-very-prince-backend
+https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards:name=stellar-pay-shared-stellar-pay-backend
 ```
 
 ### Alarm Names
-- `very-prince-very-prince-backend-cpu-high`
-- `very-prince-very-prince-backend-memory-high`
+- `stellar-pay-stellar-pay-backend-cpu-high`
+- `stellar-pay-stellar-pay-backend-memory-high`
 
 ### SNS Topic
-- `very-prince-shared-critical-alerts`
+- `stellar-pay-shared-critical-alerts`
 
 ### Log Group
-- `/ecs/very-prince-backend`
+- `/ecs/stellar-pay-backend`
 
 ### RDS Snapshot Lifecycle
-- Lambda function: `very-prince-shared-prune-snapshots`
-- EventBridge rule: `very-prince-shared-prune-schedule`
-- Lambda IAM role: `very-prince-shared-snapshot-prune-role`
+- Lambda function: `stellar-pay-shared-prune-snapshots`
+- EventBridge rule: `stellar-pay-shared-prune-schedule`
+- Lambda IAM role: `stellar-pay-shared-snapshot-prune-role`
 

@@ -17,27 +17,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const title = org.name ?? params.id;
     const budgetLine = budget?.xlm ? `Budget: ${budget.xlm} XLM` : "";
-    const description = `${title} is an organization on Very Prince. ${budgetLine}`.trim();
+    const description = `${title} is an organization on Stellar-Pay. ${budgetLine}`.trim();
 
     return {
       title,
       description,
       openGraph: {
-        title: `${title} | Very Prince`,
+        title: `${title} | Stellar-Pay`,
         description,
         type: "website",
       },
       twitter: {
         card: "summary_large_image",
-        title: `${title} | Very Prince`,
+        title: `${title} | Stellar-Pay`,
         description,
       },
     };
   } catch {
     return {
-      title: `Org: ${params.id} | Very Prince`,
+      title: `Org: ${params.id} | Stellar-Pay`,
       description:
-        "View this organization on Very Prince, built on Stellar Soroban.",
+        "View this organization on Stellar-Pay, built on Stellar Soroban.",
     };
   }
 }

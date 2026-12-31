@@ -18,6 +18,7 @@ import type { CRDTDocument } from '@/lib/crdtTypes';
 type WorkerMessageHandler = (data: WorkerUpdateEvent) => void;
 
 export interface WorkerUpdateEvent {
+  id?: string;
   type: string;
   docId?: string;
   state?: number[];
@@ -218,7 +219,7 @@ export async function persistDocument<T>(
     id,
     type,
     data,
-    yjsState,
+    ...(yjsState !== undefined ? { yjsState } : {}),
     version: (existing?.version ?? 0) + 1,
     updatedAt: now,
   };

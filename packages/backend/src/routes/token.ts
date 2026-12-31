@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "../services/db.js";
-import type { VerifyTokenResponse } from "@very-prince/types";
+import type { VerifyTokenResponse } from "@stellar-pay/types";
 
 export const tokenController = {
   /**

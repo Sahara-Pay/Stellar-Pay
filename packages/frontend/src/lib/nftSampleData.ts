@@ -19,7 +19,7 @@ import type {
   FractionalShare,
   NFTVisualLayer,
   NFTRarityTier,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 const RARITY_TIERS: readonly NFTRarityTier[] = [
   "COMMON",
@@ -129,6 +129,9 @@ export function buildSampleFractionalNft(
     const isListed = i < listedCount;
     const isVesting = i >= shareCount - vestingCount && shareCount > 0;
     const sharesAsStroops = (totalSupply * BigInt(Math.round(pct * 1e6))) / 100_000_000n;
+    const askPriceStroops = isListed
+      ? (1_000_000_000n * BigInt(1 + Math.floor(rng() * 50))).toString()
+      : undefined;
     return {
       owner,
       shares: sharesAsStroops.toString(),
@@ -137,9 +140,7 @@ export function buildSampleFractionalNft(
         ? Math.round(Date.now() / 1000) + 60 * 60 * 24 * (7 + Math.floor(rng() * 60))
         : 0,
       isListed,
-      askPriceStroops: isListed
-        ? (1_000_000_000n * BigInt(1 + Math.floor(rng() * 50))).toString()
-        : undefined,
+      ...(askPriceStroops !== undefined ? { askPriceStroops } : {}),
     };
   });
 
@@ -177,6 +178,10 @@ export function buildSampleFractionalNft(
   const createdAt = new Date(now.getTime() - (seq + 1) * 60 * 60 * 1000).toISOString();
   const updatedAt = now.toISOString();
 
+  const provenanceCid =
+    seq % 3 === 0
+      ? `bafybeig${(seed >>> 0).toString(36).padStart(44, "ab").slice(0, 44)}`
+      : undefined;
   const metadata: FractionalNFTMetadata = {
     tokenId,
     collectionId,
@@ -185,10 +190,7 @@ export function buildSampleFractionalNft(
     totalSupply: totalSupply.toString(),
     rarity,
     orgId: `ORG_${(seq % 50).toString(36).toUpperCase()}`,
-    provenanceCid:
-      seq % 3 === 0
-        ? `bafybeig${(seed >>> 0).toString(36).padStart(44, "ab").slice(0, 44)}`
-        : undefined,
+    ...(provenanceCid !== undefined ? { provenanceCid } : {}),
     createdAt,
     updatedAt,
   };
@@ -210,12 +212,11 @@ export function buildSampleNftBatch(
   const n = Math.max(0, Math.min(500, Math.floor(count)));
   const out: FractionalNFT[] = [];
   for (let i = 0; i < n; i++) {
-    out.push(
-      buildSampleFractionalNft(idPrefix, i, {
-        ...perNftOpts,
-        seed: perNftOpts?.seed ? perNftOpts.seed + i : undefined,
-      })
-    );
+    const nextOpts: SampleNftOptions = {
+      ...perNftOpts,
+      ...(perNftOpts?.seed !== undefined ? { seed: perNftOpts.seed + i } : {}),
+    };
+    out.push(buildSampleFractionalNft(idPrefix, i, nextOpts));
   }
   return out;
 }

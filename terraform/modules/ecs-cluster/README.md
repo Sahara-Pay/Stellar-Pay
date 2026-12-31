@@ -36,10 +36,10 @@ Declarative Terraform module for an AWS ECS cluster configured for Fargate workl
 ```hcl
 module "ecs_cluster" {
   source = "./modules/ecs-cluster"
-  name   = "very-prince"
+  name   = "stellar-pay"
 
   tags = {
-    Project     = "very-prince"
+    Project     = "stellar-pay"
     Environment = "shared"
   }
 }

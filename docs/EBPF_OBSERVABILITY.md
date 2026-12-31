@@ -1,7 +1,7 @@
 # eBPF Kernel Observability – Operator Runbook
 
 This document describes the eBPF-based kernel tracing stack deployed for
-very-prince.  It captures TCP socket latency, HTTP/tRPC payload durations, and
+Stellar-Pay.  It captures TCP socket latency, HTTP/tRPC payload durations, and
 PostgreSQL query I/O bottlenecks at the Linux kernel layer using Cilium Hubble
 and Pixie, with zero changes to Node.js or Rust application source code.
 
@@ -31,7 +31,7 @@ and Pixie, with zero changes to Node.js or Rust application source code.
                               │
                               ▼
                            Grafana
-                   Dashboard: "very-prince – eBPF Kernel I/O Observability"
+                   Dashboard: "Stellar-Pay – eBPF Kernel I/O Observability"
 ```
 
 All telemetry flows out of kernel-space eBPF programs into user-space
@@ -142,8 +142,8 @@ This creates:
 - `ServiceMonitor/cilium-hubble` – scrapes Hubble metrics
 - `ServiceMonitor/cilium-agent` – scrapes Cilium agent metrics
 - `PodMonitor/pixie-pem` – scrapes Pixie PEM OTEL bridge
-- `PrometheusRule/very-prince-ebpf-alerts` – alerting rules
-- `ConfigMap/very-prince-ebpf-dashboard` – auto-imported Grafana dashboard
+- `PrometheusRule/stellar-pay-ebpf-alerts` – alerting rules
+- `ConfigMap/stellar-pay-ebpf-dashboard` – auto-imported Grafana dashboard
 
 ### 7 – Access the Grafana dashboard
 
@@ -155,7 +155,7 @@ kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80
 open http://localhost:3000
 ```
 
-Navigate to **Dashboards → very-prince → very-prince – eBPF Kernel I/O
+Navigate to **Dashboards → stellar-pay → Stellar-Pay – eBPF Kernel I/O
 Observability**.
 
 ---

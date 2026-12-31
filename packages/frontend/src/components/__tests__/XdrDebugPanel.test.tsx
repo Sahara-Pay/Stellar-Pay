@@ -12,7 +12,7 @@ describe("XdrDebugPanel", () => {
     fireEvent.click(toggle);
 
     // dispatch a debug event
-    const ev = new CustomEvent("very-prince:xdr-debug", {
+    const ev = new CustomEvent("stellar-pay:xdr-debug", {
       detail: { type: "unsigned", label: "test_tx", xdr: "TEST_XDR_BASE64" },
     });
     window.dispatchEvent(ev);

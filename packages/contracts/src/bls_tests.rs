@@ -1,7 +1,7 @@
 #[cfg(test)]
-mod bls_tests {
+mod tests {
     use crate::{PayoutRegistry, PayoutRegistryClient};
-    use bls12_381_plus::{G1Affine, G2Affine, G1Projective, G2Projective, Scalar, elliptic_curve::hash2curve::ExpandMsgXmd, group::Group, group::ff::Field, group::Curve};
+    use bls12_381_plus::{G2Affine, G1Projective, Scalar, elliptic_curve::hash2curve::ExpandMsgXmd, group::Group, group::ff::Field, group::Curve};
     use soroban_sdk::{testutils::Address as _, Address, Env, Symbol, Bytes};
     use rand::SeedableRng;
     use rand_chacha::ChaCha20Rng;

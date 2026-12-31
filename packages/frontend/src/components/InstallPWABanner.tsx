@@ -2,7 +2,7 @@
 
 /**
  * @file InstallPWABanner.tsx
- * @description A dismissable banner prompting users to install the Very-Prince
+ * @description A dismissable banner prompting users to install the Stellar-Pay
  * dashboard as a standalone PWA. Uses glassmorphism styling consistent with the
  * application design system.
  *
@@ -57,7 +57,7 @@ export function InstallPWABanner() {
           {/* Content */}
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-semibold text-white">
-              Install Very-Prince
+              Install Stellar-Pay
             </h3>
 
             {isIOS ? (

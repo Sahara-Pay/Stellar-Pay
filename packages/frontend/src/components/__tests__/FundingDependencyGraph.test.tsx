@@ -88,10 +88,6 @@ describe("FundingDependencyGraph", () => {
 
     if (canvasContainer) {
       fireEvent.mouseMove(canvasContainer, { clientX: 150, clientY: 200 });
-
-      // Find worker postMessage calls
-      const workerInstances = (global.Worker as unknown as { mock: { instances: MockWorker[] } });
-      // Mouse move should trigger worker.postMessage with HOVER type and coords array
       fireEvent.mouseLeave(canvasContainer);
     }
   });

@@ -286,7 +286,7 @@ export class WebhookService {
     }
 
     await this.queueWebhook(organizationId, "test_event", {
-      message: "This is a test webhook from Very-prince.",
+      message: "This is a test webhook from Stellar-Pay.",
       timestamp: new Date().toISOString(),
     });
 

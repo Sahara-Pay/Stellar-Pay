@@ -147,10 +147,10 @@ export function DashboardSidebar() {
       <div className="flex items-center justify-start">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-stellar-purple to-brand-500 flex items-center justify-center">
-            <span className="text-white font-bold text-lg">VP</span>
+            <span className="text-white font-bold text-lg">SP</span>
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white">Very-prince</h1>
+            <h1 className="text-lg font-bold text-white">Stellar-Pay</h1>
             <p className="text-xs text-white/60">v1.0</p>
           </div>
         </div>

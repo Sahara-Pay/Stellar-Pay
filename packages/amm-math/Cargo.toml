@@ -8,7 +8,7 @@ description = "Gas-efficient integer square root and AMM calculations for on-cha
 [lib]
 name = "amm_math"
 path = "src/lib.rs"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [dependencies]
 # No external dependencies for #![no_std] compatibility

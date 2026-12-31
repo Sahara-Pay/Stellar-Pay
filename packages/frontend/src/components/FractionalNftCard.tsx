@@ -41,7 +41,7 @@ import type {
   NFTRarityTier,
   NFTAccessibilityMeta,
   OwnershipSlice,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 // ── Public Props ─────────────────────────────────────────────────────────────
 
@@ -207,12 +207,12 @@ export function FractionalNftCard({
   // When the validated NFT changes, schedule ONE render on the next animation
   // frame and cancel whatever was previously pending.
   useEffect(() => {
-    if (nftSnapRef.current === validatedNft) {
-      // Deep-equality fast-path: if metadata + share totals match, skip rerender.
-      if (isEquivalentSnapshot(nftSnapRef.current, validatedNft)) {
-        setIsLoading(false);
-        return;
-      }
+    if (
+      nftSnapRef.current === validatedNft &&
+      isEquivalentSnapshot(nftSnapRef.current, validatedNft)
+    ) {
+      setIsLoading(false);
+      return;
     }
     nftSnapRef.current = validatedNft;
 
@@ -544,8 +544,7 @@ function isEquivalentSnapshot(
       return false;
     }
   }
-  if (a.layers.length !== b.layers.length) return false;
-  return true;
+  return a.layers.length === b.layers.length;
 }
 
 function buildOwnershipSummary(slices: readonly OwnershipSlice[]): string {

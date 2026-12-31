@@ -1,9 +1,13 @@
 import { z } from 'zod';
 import dotenv from 'dotenv';
-import { join, resolve } from 'path';
+import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
-dotenv.config({ path: join(__dirname, '../../.env') });
+const currentDir = dirname(fileURLToPath(import.meta.url));
+// Load package-level .env first, then fallback to monorepo root .env
+dotenv.config({ path: join(currentDir, '../../.env') });
+dotenv.config({ path: join(currentDir, '../../../../.env') });
 
 const booleanFromEnv = z.preprocess((value) => {
   if (typeof value !== "string") {
@@ -21,9 +25,12 @@ const booleanFromEnv = z.preprocess((value) => {
   return value;
 }, z.boolean());
 
+const isProduction = process.env['NODE_ENV'] === 'production';
+
 const envSchema = z.object({
-  JWT_SECRET: z.string().min(32),
-  RESEND_API_KEY: z.string().min(1),
+  JWT_SECRET: isProduction
+    ? z.string().min(32)
+    : z.string().min(32).default('stellar-pay-local-dev-jwt-secret-min-32-chars'),
   FRONTEND_URL: z.string().url().default('http://localhost:3000'),
   PORT: z.coerce.number().int().default(3001),
   HOST: z.string().default('0.0.0.0'),
@@ -64,18 +71,13 @@ if (config.WEBHOOK_DLQ_ENABLED && !config.WEBHOOK_DLQ_URL) {
 }
 
 export const JWT_SECRET = config.JWT_SECRET;
-export const RESEND_API_KEY = config.RESEND_API_KEY;
-export const FRONTEND_URL = config.FRONTEND_URL;
 export const SERVER_PORT = config.PORT;
 export const SERVER_HOST = config.HOST;
 export const HORIZON_URL = config.HORIZON_URL;
-export const RPC_URL = config.RPC_URL;
 export const HORIZON_FALLBACK_URL = config.HORIZON_FALLBACK_URL;
 export const NETWORK_PASSPHRASE = config.NETWORK_PASSPHRASE;
 export const CONTRACT_ID = config.CONTRACT_ID;
 export const DEPLOYMENT_LEDGER = config.DEPLOYMENT_LEDGER;
-export const DATABASE_URL = config.DATABASE_URL;
-export const DATABASE_REPLICA_URL = config.DATABASE_REPLICA_URL;
 export const AWS_REGION = config.AWS_REGION;
 export const WEBHOOK_QUEUE_PROVIDER = webhookQueueProvider;
 export const WEBHOOK_QUEUE_URL = config.WEBHOOK_QUEUE_URL;
@@ -107,7 +109,7 @@ export const REDIS_STREAMS_PENDING_REAP_INTERVAL_MS = Number(process.env.REDIS_S
 export const DIAG_ENABLED = process.env.DIAG_ENABLED !== 'false';
 export const DIAG_OUTPUT_DIR = process.env.DIAG_OUTPUT_DIR || resolve(process.cwd(), '.diagnostic');
 export const DIAG_HEAP_SAMPLE_INTERVAL_MS = Number(process.env.DIAG_HEAP_SAMPLE_INTERVAL_MS || '5000');
-/** 0 disables auto-snapshots entirely.  Default 1.5 GiB before we trigger. */
+/** 0 disables auto-snapshots entirely. Default 1.5 GiB before we trigger. */
 export const DIAG_HEAP_SNAPSHOT_THRESHOLD_BYTES = Number(
   process.env.DIAG_HEAP_SNAPSHOT_THRESHOLD_BYTES || String(1.5 * 1024 ** 3),
 );

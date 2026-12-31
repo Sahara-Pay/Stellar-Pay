@@ -1,5 +1,5 @@
 ---
-# CloudNativePG Cluster – Very-Prince PostgreSQL HA
+# CloudNativePG Cluster – Stellar-Pay PostgreSQL HA
 # Requires: CloudNativePG operator v1.23+  (kubectl apply -f
 #   https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.23/releases/cnpg-1.23.0.yaml)
 #
@@ -9,12 +9,12 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: very-prince-pg
-  namespace: very-prince
+  name: stellar-pay-pg
+  namespace: stellar-pay
   labels:
-    app.kubernetes.io/name: very-prince-pg
+    app.kubernetes.io/name: stellar-pay-pg
     app.kubernetes.io/component: database
-    app.kubernetes.io/part-of: very-prince
+    app.kubernetes.io/part-of: stellar-pay
 spec:
   # -----------------------------------------------------------------------
   # Instances & image
@@ -28,10 +28,10 @@ spec:
   # -----------------------------------------------------------------------
   bootstrap:
     initdb:
-      database: very_prince
-      owner: very_prince_app
+      database: stellar_pay
+      owner: stellar_pay_app
       secret:
-        name: very-prince-pg-app-secret   # key: username / password
+        name: stellar-pay-pg-app-secret   # key: username / password
       postInitSQL:
         - CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
         - CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -40,7 +40,7 @@ spec:
   # Superuser credentials (postgres user)
   # -----------------------------------------------------------------------
   superuserSecret:
-    name: very-prince-pg-superuser-secret  # key: username / password
+    name: stellar-pay-pg-superuser-secret  # key: username / password
 
   # -----------------------------------------------------------------------
   # Storage
@@ -59,8 +59,8 @@ spec:
   backup:
     retentionPolicy: "30d"
     barmanObjectStore:
-      destinationPath: s3://very-prince-wal/
-      endpointURL: http://minio.very-prince.svc.cluster.local:9000
+      destinationPath: s3://stellar-pay-wal/
+      endpointURL: http://minio.stellar-pay.svc.cluster.local:9000
       s3Credentials:
         accessKeyId:
           name: minio-s3-secret
@@ -105,7 +105,7 @@ spec:
       pg_stat_statements.track: all
     pg_hba:
       # Allow the app user from anywhere inside the cluster
-      - host very_prince very_prince_app all scram-sha-256
+      - host stellar_pay stellar_pay_app all scram-sha-256
       # Allow replication from standby pods
       - host replication streaming_replica all scram-sha-256
 
@@ -170,8 +170,8 @@ spec:
 
   backup:
     barmanObjectStore:
-      destinationPath: "s3://very-prince-pg-backups/"
-      endpointURL: "https://minio.very-prince.internal"
+      destinationPath: "s3://stellar-pay-pg-backups/"
+      endpointURL: "https://minio.stellar-pay.internal"
       s3Credentials:
         accessKeyId:
           name: pg-backup-credentials

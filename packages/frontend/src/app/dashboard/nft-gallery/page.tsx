@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { FractionalNftCard } from "@/components/FractionalNftCard";
-import type { FractionalNFT, OwnershipSlice } from "@very-prince/types";
+import type { FractionalNFT, OwnershipSlice } from "@stellar-pay/types";
 import {
   buildSampleNftBatch,
   runNftLoadSimulator,
@@ -79,12 +79,13 @@ export default function NftGalleryPage() {
   }, [stressNft, loadOpsPerSec]);
 
   const stopLoad = useCallback(() => {
-    simRef.current?.stop();
-    simRef.current = null;
-    setLoadRunning(false);
-    if (simRef.current) {
-      setLoadMetrics(simRef.current.metrics());
+    const sim = simRef.current;
+    if (sim) {
+      setLoadMetrics(sim.metrics());
+      sim.stop();
+      simRef.current = null;
     }
+    setLoadRunning(false);
   }, []);
 
   useEffect(() => stopLoad, [stopLoad]);
@@ -262,7 +263,7 @@ export default function NftGalleryPage() {
               nft={nft}
               size={280}
               interactive
-              onSliceHover={(i === 0 || i === count - 1) ? setHovered : undefined}
+              {...(i === 0 || i === count - 1 ? { onSliceHover: setHovered } : {})}
               onRenderComplete={handleRenderComplete}
             />
           ))}

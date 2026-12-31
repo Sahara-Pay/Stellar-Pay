@@ -12,9 +12,7 @@
  *  - All signing results are returned as Uint8Array or hex strings — never keys.
  */
 
-// tweetnacl is a CommonJS module; use require() for reliable Worker compat.
-// The eslint rule is not configured in this project's ESLint setup.
-const nacl = require('tweetnacl') as typeof import('tweetnacl'); // eslint-disable-line
+import nacl from 'tweetnacl';
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 

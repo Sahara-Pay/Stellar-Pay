@@ -1,7 +1,7 @@
 {
   "id": "/?source=pwa",
-  "name": "Very-Prince – Stellar Payout Registry",
-  "short_name": "Very-Prince",
+  "name": "Stellar-Pay – Stellar Payout Registry",
+  "short_name": "Stellar-Pay",
   "description": "A decentralized multi-organization payout registry built on Stellar Soroban. Track and claim contributor payouts transparently on-chain.",
   "start_url": "/",
   "scope": "/",
@@ -40,14 +40,14 @@
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Very-Prince dashboard on mobile"
+      "label": "Stellar-Pay dashboard on mobile"
     },
     {
       "src": "/screenshots/screenshot-wide.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Very-Prince dashboard on desktop"
+      "label": "Stellar-Pay dashboard on desktop"
     }
   ],
   "shortcuts": [

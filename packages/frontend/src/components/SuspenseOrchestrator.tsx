@@ -95,9 +95,9 @@ export function SuspenseOrchestratorProvider({
   const checkCriticalResolved = useCallback((bMap: Record<string, BoundaryState>) => {
     const keys = Object.keys(bMap);
     if (keys.length === 0) return true;
-    const criticalKeys = keys.filter((k) => bMap[k].isCritical);
+    const criticalKeys = keys.filter((k) => bMap[k]?.isCritical);
     if (criticalKeys.length === 0) return true;
-    return criticalKeys.every((k) => bMap[k].isResolved);
+    return criticalKeys.every((k) => bMap[k]?.isResolved);
   }, []);
 
   useEffect(() => {

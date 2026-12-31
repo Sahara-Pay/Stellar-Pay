@@ -1,8 +1,8 @@
 {
-  "name": "@very-prince/types",
+  "name": "@stellar-pay/types",
   "version": "0.1.0",
   "private": true,
-  "description": "Shared TypeScript interfaces for the very-prince monorepo.",
+  "description": "Shared TypeScript interfaces for the Stellar-Pay monorepo.",
   "license": "MIT",
   "type": "module",
   "main": "./src/index.ts",
@@ -11,6 +11,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit"
   },
   "devDependencies": {

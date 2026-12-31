@@ -18,14 +18,14 @@
     "stellar_network": "Stellar Network"
   },
   "home": {
-    "title": "very-prince — Stellar Payout Registry",
+    "title": "Stellar-Pay — Stellar Payout Registry",
     "description": "A decentralised payout registry for open-source maintainers, built on Stellar Soroban. Connect your Freighter wallet to view and claim your payouts.",
     "hero_title": "Open Source",
     "hero_subtitle": "Payout Registry",
     "hero_description": "A transparent, on-chain system for multi-organization maintenance payouts. Organizations register, allocate, and maintainers self-custody their contributions — all on Stellar.",
     "open_dashboard": "Open Dashboard →",
     "badge_text": "Built on Stellar Soroban",
-    "footer_text": "very-prince is open source — MIT Licensed"
+    "footer_text": "Stellar-Pay is open source — MIT Licensed"
   },
   "features": {
     "on_chain": {

@@ -348,8 +348,6 @@ impl Nibbles {
     }
 
     fn len(&self) -> usize { self.len }
-
-    fn is_empty(&self) -> bool { self.len == 0 }
 }
 
 impl core::ops::Index<usize> for Nibbles {
@@ -447,7 +445,6 @@ impl NibblePath {
 #[cfg(test)]
 mod tests {
     extern crate alloc;
-    use alloc::vec;
     use alloc::vec::Vec;
     use super::*;
     use crate::keccak::keccak256;
@@ -463,21 +460,6 @@ mod tests {
         encode_bytes_v2(value, &mut children).unwrap();
         let mut out = EncodeBuf::new();
         encode_list_payload_v2(children.as_slice(), &mut out).unwrap();
-        out.as_slice().to_vec()
-    }
-
-    /// Build an RLP-encoded branch node: 16 child hashes + 1 value slot.
-    fn make_branch(children: &[Option<[u8; 32]>; 16], value: &[u8]) -> Vec<u8> {
-        let mut payload = EncodeBuf::new();
-        for slot in children.iter() {
-            match slot {
-                Some(hash) => encode_bytes_v2(hash, &mut payload).unwrap(),
-                None => encode_bytes_v2(&[], &mut payload).unwrap(),
-            }
-        }
-        encode_bytes_v2(value, &mut payload).unwrap();
-        let mut out = EncodeBuf::new();
-        encode_list_payload_v2(payload.as_slice(), &mut out).unwrap();
         out.as_slice().to_vec()
     }
 

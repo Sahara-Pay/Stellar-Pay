@@ -1,5 +1,5 @@
 import { Account, TransactionBuilder, BASE_FEE, Contract, nativeToScVal } from '@stellar/stellar-sdk';
-import { topologicalSort, OperationIntent } from './dagSorter';
+import { topologicalSort } from './dagSorter';
 
 const ctx: Worker = self as any;
 

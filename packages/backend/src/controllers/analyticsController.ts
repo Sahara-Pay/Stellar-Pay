@@ -5,7 +5,7 @@
 
 import { prismaRead } from "../services/db.js";
 import { safeGet, safeSet } from "../services/cache.js";
-import type { LeaderboardEntry } from "@very-prince/types";
+import type { LeaderboardEntry } from "@stellar-pay/types";
 
 export const analyticsController = {
   /**

@@ -25,7 +25,6 @@ import {
   formatAtomic,
   parseAtomic,
   computeSpotPrice,
-  computePriceImpactBps,
   validateSwapConstraints,
   type TokenInfo,
 } from "@/lib/fractionalSwapMath";
@@ -43,8 +42,10 @@ vi.mock("@/lib/sorobanClient", () => ({
 
 /** Helper to create a wrapper with a given QueryClient. */
 function makeWrapper(qc: QueryClient) {
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(QueryClientProvider, { client: qc }, children);
+  function QueryWrapper({ children }: { children: React.ReactNode }) {
+    return React.createElement(QueryClientProvider, { client: qc }, children);
+  }
+  return QueryWrapper;
 }
 
 // ── AMM Math Tests ────────────────────────────────────────────────────────────
@@ -310,7 +311,7 @@ describe("useOptimisticSwap", () => {
     affectedBalanceKeys: [
       ["balances", "user-1"],
       ["pool-reserves", "pair-1"],
-    ] as const,
+    ],
   };
 
   function renderSwapHook() {

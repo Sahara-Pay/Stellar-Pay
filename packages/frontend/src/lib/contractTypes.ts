@@ -38,7 +38,7 @@ export interface Maintainer {
  * client that needs token parameter information.
  */
 export interface TokenMetadata {
-  /** Human-readable token name (e.g. "Very Prince Token"). */
+  /** Human-readable token name (e.g. "Stellar-Pay Token"). */
   name: string;
   /** Token ticker symbol (e.g. "VPT"). */
   symbol: string;

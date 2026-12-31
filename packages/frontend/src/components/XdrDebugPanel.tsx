@@ -17,8 +17,8 @@ export function XdrDebugPanel({ visible, onClose }: { visible: boolean; onClose:
       setEvents((s) => [{ type: d.type ?? "unsigned", label: d.label, xdr: d.xdr ?? "" }, ...s].slice(0, 20));
     }
 
-    window.addEventListener("very-prince:xdr-debug", handle as EventListener);
-    return () => window.removeEventListener("very-prince:xdr-debug", handle as EventListener);
+    window.addEventListener("stellar-pay:xdr-debug", handle as EventListener);
+    return () => window.removeEventListener("stellar-pay:xdr-debug", handle as EventListener);
   }, []);
 
   if (!visible) return null;

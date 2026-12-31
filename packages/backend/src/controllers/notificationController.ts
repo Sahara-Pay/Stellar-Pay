@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { Keypair } from '@stellar/stellar-sdk';
 import { prisma } from '../services/db.js';
+import { JWT_SECRET } from '../config/env.js';
 import jwt from 'jsonwebtoken';
 
 export const notificationController = {
@@ -25,7 +26,7 @@ export const notificationController = {
       }
 
       // 2. Generate an unsubscribe token (for GDPR compliance)
-      const unsubscribeToken = jwt.sign({ address }, process.env.JWT_SECRET!, { expiresIn: '10y' });
+      const unsubscribeToken = jwt.sign({ address }, JWT_SECRET, { expiresIn: '10y' });
 
       // 3. Upsert into database (Hard delete/GDPR compliance enabled)
       await prisma.maintainerNotification.upsert({

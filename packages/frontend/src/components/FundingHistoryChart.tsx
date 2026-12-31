@@ -25,7 +25,11 @@ export function FundingHistoryChart({ orgId }: FundingHistoryChartProps) {
   const { data, isLoading, fromCache, hasNewData } = useFundingHistoryOPFS(
     orgId,
     async (fromTimestamp?: number) => {
-      return trpcClient.stats.getFundingHistory.query({ orgId, fromTimestamp }) as unknown as Promise<FundingHistoryPoint[]>;
+      const points = (await trpcClient.stats.getFundingHistory.query({ orgId })) as unknown as FundingHistoryPoint[];
+      if (fromTimestamp === undefined) {
+        return points;
+      }
+      return points.filter((pt) => new Date(pt.createdAt).getTime() >= fromTimestamp);
     },
     {
       staleTime: 5 * 60 * 1000, // 5 minutes
@@ -86,11 +90,11 @@ export function FundingHistoryChart({ orgId }: FundingHistoryChartProps) {
   }));
 
   // Filter parsed points client-side based on the selected date range
-  const filteredPoints = parsedPoints.filter((pt) => {
-    if (dateRange.fromDate && pt.time < dateRange.fromDate.getTime()) return false;
-    if (dateRange.toDate && pt.time > dateRange.toDate.getTime()) return false;
-    return true;
-  });
+  const filteredPoints = parsedPoints.filter(
+    (pt) =>
+      (!dateRange.fromDate || pt.time >= dateRange.fromDate.getTime()) &&
+      (!dateRange.toDate || pt.time <= dateRange.toDate.getTime())
+  );
 
   const hasFilteredPoints = filteredPoints.length > 0;
   const tMin = hasFilteredPoints ? filteredPoints[0]!.time : 0;

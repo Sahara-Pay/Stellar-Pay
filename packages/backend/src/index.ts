@@ -1,6 +1,6 @@
 /**
  * @file index.ts
- * @description Fastify server entry point for the Very-prince backend.
+ * @description Fastify server entry point for the Stellar-Pay backend.
  *
  * This file is responsible for:
  *  1. Creating the Fastify instance with sensible defaults.
@@ -93,7 +93,7 @@ await server.register(errorHandler);
 
 await server.register(swagger, {
   swagger: {
-    info: { title: 'Very Prince API', description: 'Multi-organization maintenance payout infrastructure on the Stellar network', version: '0.1.0' },
+    info: { title: 'Stellar-Pay API', description: 'Multi-organization maintenance payout infrastructure on the Stellar network', version: '0.1.0' },
     host: SERVER_HOST + ':' + SERVER_PORT,
     schemes: ['http', 'https'],
     consumes: ['application/json'],
@@ -193,7 +193,7 @@ let recoveryJob: cron.ScheduledTask | null = null;
 
 try {
   await server.listen({ port: SERVER_PORT, host: SERVER_HOST });
-  server.log.info('Very-prince backend listening on http://' + SERVER_HOST + ':' + SERVER_PORT);
+  server.log.info('Stellar-Pay backend listening on http://' + SERVER_HOST + ':' + SERVER_PORT);
   await redisStreamsConsumer.start();
   diagnosticMonitor.start();
   indexerService.start();

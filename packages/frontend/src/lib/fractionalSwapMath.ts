@@ -104,7 +104,6 @@ export function computeSwapOutput(
   const atomicOutput = numerator / denominator;
 
   // Compute price impact in basis points
-  const spotPrice = computeSpotPrice(tokenIn.reserve, tokenOut.reserve);
   const executionPrice =
     denominator > BigInt(0)
       ? Number((inputAmount * BigInt(10 ** 9)) / atomicOutput) / 1e9

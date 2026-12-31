@@ -256,9 +256,9 @@ describe("analyzeAST – suspicious string value detection", () => {
 
   it("allows normal string values", () => {
     const input = {
-      name: "Very Prince",
+      name: "Stellar-Pay",
       description: "A decentralized payout registry",
-      website: "https://very-prince.io",
+      website: "https://stellar-pay.io",
     };
     const result = analyzeAST(input, securityConfig.global);
     expect(result.isSafe).toBe(true);

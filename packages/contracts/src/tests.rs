@@ -821,9 +821,7 @@ mod tests {
             let mut expected_budget = org_budget;
             let mut expected_m1_bal = 0;
 
-            if payout1 <= 0 {
-                assert!(res1.is_err());
-            } else if payout1 > expected_budget {
+            if payout1 <= 0 || payout1 > expected_budget {
                 assert!(res1.is_err());
             } else {
                 assert!(res1.is_ok());
@@ -844,9 +842,7 @@ mod tests {
 
             let mut expected_m2_bal = 0;
 
-            if payout2 <= 0 {
-                assert!(res2.is_err());
-            } else if payout2 > expected_budget {
+            if payout2 <= 0 || payout2 > expected_budget {
                 assert!(res2.is_err());
             } else {
                 assert!(res2.is_ok());
@@ -1696,11 +1692,9 @@ mod cross_chain_tests {
 #[cfg(test)]
 mod mpt_and_verifier_tests {
     use super::tests::*;
-    use crate::{PayoutParams, PayoutRegistry, PayoutRegistryClient};
-    use soroban_sdk::testutils::{Address as _, Ledger as _};
-    use soroban_sdk::{
-        contract, contractimpl, symbol_short, token, Address, Env, IntoVal, String, Symbol, Vec,
-    };
+    use crate::{PayoutRegistry, PayoutRegistryClient};
+    use soroban_sdk::testutils::Address as _;
+    use soroban_sdk::{symbol_short, token, Address, Env, IntoVal, Vec};
     use crate::keccak::keccak256;
     use crate::mpt::{verify_proof, verify_exclusion_proof, MptError};
     use crate::cross_chain_verifier::{
@@ -1836,7 +1830,7 @@ mod mpt_and_verifier_tests {
         let (root, leaf) = single_leaf_proof(key, value);
         let header = eth_header(root);
         let res = verify_state_proof(&header, key, value, &[leaf.as_slice()]);
-        assert!(res.is_ok(), "{:?}", res);
+        assert!(res.is_ok(), "{res:?}");
         let vs = res.unwrap();
         assert_eq!(vs.chain_id, 1);
         assert_eq!(vs.block_number, 19_000_000);
@@ -1967,7 +1961,7 @@ mod mpt_and_verifier_tests {
             env, client, token, ..
         } = setup();
         let org_sym = symbol_short!("atomictst");
-        let admin = register_test_org(&env, &client, org_sym.clone());
+        let _ = register_test_org(&env, &client, org_sym.clone());
 
         let donor = Address::generate(&env);
         let token_client = token::Client::new(&env, &token.address);
@@ -2060,7 +2054,7 @@ mod mpt_and_verifier_tests {
 
     #[test]
     fn test_ledger_state_monation_protocol_pause() {
-        let Setup { env, client, .. } = setup();
+        let Setup { client, .. } = setup();
 
         // Initial state should be Active
         let initial_state = client.get_protocol_state();
@@ -2084,7 +2078,7 @@ mod mpt_and_verifier_tests {
     #[test]
     fn test_ledger_state_mutation_admin_transfer() {
         let Setup {
-            env, client, protocol_admin, ..
+            env, client, ..
         } = setup();
 
         // Get initial admin
@@ -2392,16 +2386,14 @@ mod mpt_and_verifier_tests {
     /// and can be retrieved via get_token_metadata, mapping 1:1 with the SAC.
     #[test]
     fn test_token_metadata_after_init() {
-        let Setup { env, client, .. } = setup();
+        let Setup { client, .. } = setup();
 
         let metadata = client.get_token_metadata();
         // SAC tokens registered via register_stellar_asset_contract_v2 have defaults:
         // name: "", symbol: "", decimals: 7
         assert_eq!(metadata.decimals, 7);
-        // Name and symbol may be empty for default SAC tokens in the test harness
-        // but the function should still return them without panicking.
-        assert!(metadata.name.len() >= 0);
-        assert!(metadata.symbol.len() >= 0);
+        assert!(metadata.name.is_empty());
+        assert!(metadata.symbol.is_empty());
     }
 
     /// Verify that token_balance correctly queries the underlying SAC balance.

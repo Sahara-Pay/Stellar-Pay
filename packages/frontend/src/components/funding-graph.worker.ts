@@ -81,7 +81,6 @@ let isRunning = false;
 
 // Nodes data
 let rawNodes: WorkerInitMessage["nodes"] = [];
-let rawEdges: WorkerInitMessage["edges"] = [];
 let nodeMap = new Map<string, number>(); // ID -> Index mapping
 
 // TypedArrays for 0-allocation frame rendering
@@ -110,7 +109,6 @@ function initGraphState(
   inputEdges: WorkerInitMessage["edges"]
 ) {
   rawNodes = inputNodes;
-  rawEdges = inputEdges;
   nodeMap.clear();
 
   const count = rawNodes.length;
@@ -189,27 +187,31 @@ function updatePhysics() {
 
   // 1. Boundary & Damping
   for (let i = 0; i < count; i++) {
-    nodeX[i] += nodeVx[i]!;
-    nodeY[i] += nodeVy[i]!;
+    let x = (nodeX[i] ?? 0) + (nodeVx[i] ?? 0);
+    let y = (nodeY[i] ?? 0) + (nodeVy[i] ?? 0);
+    let vx = (nodeVx[i] ?? 0) * 0.92;
+    let vy = (nodeVy[i] ?? 0) * 0.92;
 
-    nodeVx[i] *= 0.92;
-    nodeVy[i] *= 0.92;
-
-    if (nodeX[i]! < padding) {
-      nodeX[i] = padding;
-      nodeVx[i] *= -0.5;
-    } else if (nodeX[i]! > width - padding) {
-      nodeX[i] = width - padding;
-      nodeVx[i] *= -0.5;
+    if (x < padding) {
+      x = padding;
+      vx *= -0.5;
+    } else if (x > width - padding) {
+      x = width - padding;
+      vx *= -0.5;
     }
 
-    if (nodeY[i]! < padding) {
-      nodeY[i] = padding;
-      nodeVy[i] *= -0.5;
-    } else if (nodeY[i]! > height - padding) {
-      nodeY[i] = height - padding;
-      nodeVy[i] *= -0.5;
+    if (y < padding) {
+      y = padding;
+      vy *= -0.5;
+    } else if (y > height - padding) {
+      y = height - padding;
+      vy *= -0.5;
     }
+
+    nodeX[i] = x;
+    nodeY[i] = y;
+    nodeVx[i] = vx;
+    nodeVy[i] = vy;
   }
 
   // 2. Edge attraction forces (sampled for performance with 10,000+ edges)
@@ -405,7 +407,6 @@ function cleanup() {
   edgeSources = null;
   edgeTargets = null;
   rawNodes = [];
-  rawEdges = [];
   nodeMap.clear();
   hoveredNodeIndex = -1;
 }

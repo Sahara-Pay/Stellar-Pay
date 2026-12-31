@@ -38,7 +38,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const short = `${params.address.slice(0, 6)}...${params.address.slice(-4)}`;
   return {
-    title: `${short} - Very-prince Profile`,
+    title: `${short} - Stellar-Pay Profile`,
     description: `Historical payout stats for Stellar address ${params.address} on the PayoutRegistry.`,
   };
 }
@@ -202,7 +202,7 @@ export default async function ProfilePage({
           <p className="text-xs text-gray-600">
             Powered by{" "}
             <Link href="/" className="text-indigo-500 hover:underline">
-              Very-prince
+              Stellar-Pay
             </Link>
           </p>
           <CopyButton

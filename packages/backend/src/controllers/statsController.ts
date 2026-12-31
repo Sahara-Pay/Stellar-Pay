@@ -16,7 +16,7 @@ import type {
   TVLResponse,
   FundsRaisedResponse,
   TopMaintainer,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 function stroopsToXlm(stroops: bigint): string {
   return (Number(stroops) / 10_000_000).toFixed(7);
@@ -226,7 +226,7 @@ export const statsController = {
     * Get top maintainers ranked by total earnings.
     * 
     * This endpoint identifies the most impactful contributors across the entire
-    * Very Prince ecosystem. 
+    * Stellar-Pay ecosystem. 
     * 
     * Ranking Logic:
     * - Primary: Total earnings in Stroops (highest first).

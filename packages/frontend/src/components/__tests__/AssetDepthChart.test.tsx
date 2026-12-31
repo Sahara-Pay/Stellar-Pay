@@ -19,7 +19,6 @@ import React from "react";
 
 const mockPostMessage = vi.fn();
 const mockTerminate = vi.fn();
-const mockOnmessage = vi.fn();
 
 class MockWorker {
   onmessage: ((event: MessageEvent) => void) | null = null;

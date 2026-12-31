@@ -307,7 +307,7 @@ export class StaleCacheService {
    * Force a synchronous refresh (used for cache misses or expired entries).
    */
   private async _forceRefresh<T>(
-    key: string,
+    _key: string,
     cacheKey: string,
     metaKey: string,
     fetcher: () => Promise<T>,

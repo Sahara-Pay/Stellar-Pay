@@ -9,12 +9,12 @@ output "service_arn" {
 }
 
 output "task_definition_arn" {
-  description = "Full ARN of the task definition including revision (e.g. arn:aws:ecs:...:task-definition/very-prince-backend:7)."
+  description = "Full ARN of the task definition including revision (e.g. arn:aws:ecs:...:task-definition/stellar-pay-backend:7)."
   value       = module.task_definition.task_definition_arn
 }
 
 output "task_definition_family" {
-  description = "Family name without revision (e.g. very-prince-backend)."
+  description = "Family name without revision (e.g. stellar-pay-backend)."
   value       = module.task_definition.task_definition_family
 }
 

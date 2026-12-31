@@ -3,12 +3,12 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 output "task_definition_arn" {
-  description = "Full ARN of the task definition including revision (e.g. arn:aws:ecs:...:task-definition/very-prince-backend:7)."
+  description = "Full ARN of the task definition including revision (e.g. arn:aws:ecs:...:task-definition/stellar-pay-backend:7)."
   value       = aws_ecs_task_definition.main.arn
 }
 
 output "task_definition_family" {
-  description = "Family name without revision (e.g. very-prince-backend)."
+  description = "Family name without revision (e.g. stellar-pay-backend)."
   value       = aws_ecs_task_definition.main.family
 }
 

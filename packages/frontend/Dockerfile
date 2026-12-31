@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 #
-# Frontend image for @very-prince/frontend (Next.js standalone).
+# Frontend image for @stellar-pay/frontend (Next.js standalone).
 #
 # Build strategy:
 #   base       - shared Alpine + libc6-compat for native deps.
@@ -48,7 +48,7 @@ COPY packages/types/package.json   ./packages/types/package.json
 COPY packages/backend/package.json ./packages/backend/package.json
 COPY packages/docs/package.json    ./packages/docs/package.json
 
-RUN turbo prune @very-prince/frontend --docker
+RUN turbo prune @stellar-pay/frontend --docker
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 3: Install dependencies from the pruned lockfile (no source yet)
@@ -73,7 +73,7 @@ RUN --mount=type=cache,target=/root/.npm,id=npm-cache \
 FROM deps AS builder
 
 # Supplied by Jenkins so the pipeline controls the Turborepo build scope.
-ARG TURBO_FILTER=--filter=@very-prince/frontend...
+ARG TURBO_FILTER=--filter=@stellar-pay/frontend...
 
 # Copy build configuration and source. Source is copied AFTER `npm ci` so
 # changes to application code do not invalidate the deps layer.

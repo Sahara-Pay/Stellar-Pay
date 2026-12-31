@@ -32,7 +32,7 @@ import type {
   NFTRarityTier,
   NFTVisualLayer,
   OwnershipSlice,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 type InflightEntry<T> = {
   resolve: (value: T) => void;
@@ -190,7 +190,7 @@ export function useFractionalNftWorker(): FractionalNftWorkerHandle {
           nft,
           width,
           height,
-          includeDataUrl: opts?.includeDataUrl,
+          ...(opts?.includeDataUrl !== undefined ? { includeDataUrl: opts.includeDataUrl } : {}),
         };
         worker.postMessage(payload);
       });

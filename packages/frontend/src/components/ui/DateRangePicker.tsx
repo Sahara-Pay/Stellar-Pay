@@ -14,18 +14,10 @@ export interface DateRangePickerProps {
 
 type PresetType = 'all' | '7d' | '30d' | '90d' | 'custom';
 
-const formatDateToInput = (date: Date | null): string => {
-  if (!date) return '';
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-};
-
 const parseInputDate = (value: string, isEnd: boolean): Date | null => {
   if (!value) return null;
   const [yyyy, mm, dd] = value.split('-').map(Number);
-  if (!yyyy || isNaN(mm) || isNaN(dd)) return null;
+  if (!yyyy || mm === undefined || dd === undefined || isNaN(mm) || isNaN(dd)) return null;
   if (isEnd) {
     return new Date(yyyy, mm - 1, dd, 23, 59, 59, 999);
   }

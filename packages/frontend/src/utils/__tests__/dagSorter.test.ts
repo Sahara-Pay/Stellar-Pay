@@ -22,10 +22,10 @@ describe('dagSorter - topologicalSort', () => {
     ];
 
     const sorted = topologicalSort(intents);
-    expect(sorted[0].id).toBe('A');
-    expect(sorted[3].id).toBe('D');
+    expect(sorted[0]?.id).toBe('A');
+    expect(sorted[3]?.id).toBe('D');
     // B and C can be in any order in the middle
-    const middle = [sorted[1].id, sorted[2].id];
+    const middle = [sorted[1]?.id, sorted[2]?.id];
     expect(middle).toContain('B');
     expect(middle).toContain('C');
   });

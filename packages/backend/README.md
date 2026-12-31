@@ -1,6 +1,6 @@
 # Backend Package
 
-The backend package provides the read-oriented API and metadata services for the Very-Prince platform. It connects the frontend to Soroban contract state without handling user private keys or signing transactions on the server.
+The backend package provides the read-oriented API and metadata services for the Stellar-Pay platform. It connects the frontend to Soroban contract state without handling user private keys or signing transactions on the server.
 
 ## What this package does
 
@@ -28,7 +28,7 @@ From the repository root:
 
 ```bash
 npm install
-npm run dev --workspace @very-prince/backend
+npm run dev --workspace @stellar-pay/backend
 ```
 
 From the package directory, the equivalent commands are:

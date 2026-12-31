@@ -23,7 +23,7 @@ function makeValidDump(): string {
   ];
 
   let sql = "-- PostgreSQL database dump\n";
-  sql += "-- very-prince backup\n\n";
+  sql += "-- Stellar-Pay backup\n\n";
 
   for (const table of tables) {
     sql += `CREATE TABLE IF NOT EXISTS "${table}" (\n`;
@@ -183,7 +183,7 @@ describe("verify-backup.sh — Post-backup Integrity Verification", () => {
 
   it("should auto-detect latest backup when no argument given", () => {
     const sql = makeValidDump();
-    const backupPath = join(tmpDir, "very_prince_backup_2026-07-16_12-00-00.sql.gz");
+    const backupPath = join(tmpDir, "stellar_pay_backup_2026-07-16_12-00-00.sql.gz");
     writeFileSync(backupPath, gzipString(sql));
 
     const { exitCode, stdout: _stdout } = runScript(tmpDir + "/../nonexistent");

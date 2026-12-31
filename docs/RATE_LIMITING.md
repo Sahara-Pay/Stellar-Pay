@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Very-Prince backend implements a **dynamic token bucket rate limiter** that protects backend CPU resources from asymmetric DoS attacks by assigning computational cost weights to different tRPC routes.
+The Stellar-Pay backend implements a **dynamic token bucket rate limiter** that protects backend CPU resources from asymmetric DoS attacks by assigning computational cost weights to different tRPC routes.
 
 Unlike standard IP-based rate limiting that treats all endpoints equally, this implementation:
 

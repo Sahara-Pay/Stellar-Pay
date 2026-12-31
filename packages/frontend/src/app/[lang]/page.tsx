@@ -49,10 +49,10 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="flex items-center gap-3">
             {/* Logo mark */}
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-stellar-purple to-stellar-teal shadow-lg shadow-stellar-purple/30">
-              <span className="text-sm font-bold text-white">VP</span>
+              <span className="text-sm font-bold text-white">SP</span>
             </div>
             <span className="text-sm font-semibold tracking-tight text-white">
-              very-prince
+              Stellar-Pay
             </span>
             {/* Network badge */}
             <span className="badge border border-stellar-teal/30 bg-stellar-teal/10 text-stellar-teal">
@@ -113,7 +113,7 @@ export default async function HomePage({ params }: HomePageProps) {
               {dictionary.home.open_dashboard}
             </Link>
             <a
-              href="https://github.com/Zakky-Fatty/Very-prince"
+              href="https://github.com/Sahara-Pay/Stellar-Pay"
               target="_blank"
               rel="noopener noreferrer"
               id="view-github-btn"

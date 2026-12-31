@@ -40,14 +40,14 @@ All variables are validated:
 module "task" {
   source = "./modules/fargate-task"
 
-  family             = "very-prince-backend"
+  family             = "stellar-pay-backend"
   cpu                = "512"
   memory             = "1024"
   execution_role_arn = module.ecs_service.execution_role_arn
   task_role_arn      = module.ecs_service.task_role_arn
 
   container_definitions = jsonencode([{
-    name      = "very-prince-backend"
+    name      = "stellar-pay-backend"
     image     = var.image_uri
     cpu       = 512
     memory    = 1024
@@ -60,7 +60,7 @@ module "task" {
     logConfiguration = {
       logDriver = "awslogs"
       options = {
-        "awslogs-group"         = "/ecs/very-prince-backend"
+        "awslogs-group"         = "/ecs/stellar-pay-backend"
         "awslogs-region"        = "us-east-1"
         "awslogs-stream-prefix" = "ecs"
       }
@@ -68,7 +68,7 @@ module "task" {
   }])
 
   tags = {
-    Project     = "very-prince"
+    Project     = "stellar-pay"
     Environment = "production"
   }
 }

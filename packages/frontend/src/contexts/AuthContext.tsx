@@ -160,11 +160,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (authState.isAuthenticated) {
         signOut();
       }
-    } else if (walletPublicKey && authState.isAuthenticated && authState.user) {
-      // If the authenticated user's public key doesn't match the current wallet public key
-      if (authState.user.publicKey !== walletPublicKey) {
-        signOut();
-      }
+    } else if (
+      walletPublicKey &&
+      authState.isAuthenticated &&
+      authState.user &&
+      authState.user.publicKey !== walletPublicKey
+    ) {
+      signOut();
     }
   }, [isWalletInitialized, isWalletConnected, walletPublicKey, authState.isAuthenticated, authState.user, signOut]);
 

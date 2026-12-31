@@ -15,10 +15,10 @@
 
 terraform {
   backend "s3" {
-    bucket         = "very-prince-terraform-state"
+    bucket         = "stellar-pay-terraform-state"
     key            = "infrastructure/terraform.tfstate"
     region         = "us-east-1"
     encrypt        = true
-    dynamodb_table = "very-prince-terraform-locks"
+    dynamodb_table = "stellar-pay-terraform-locks"
   }
 }

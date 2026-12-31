@@ -13,7 +13,7 @@
 ///
 /// ```text
 /// SHA-256(
-///   b"very-prince-cap-v1"           (domain separator, 18 bytes)
+///   b"stellar-pay-cap-v1"           (domain separator, 18 bytes)
 ///   || issued_at_sequence            (u32, big-endian, 4 bytes)
 ///   || expiry_ledger                 (u32, big-endian, 4 bytes)
 ///   || caller_val_payload            (u64, big-endian, 8 bytes)
@@ -54,7 +54,7 @@ use crate::PrinceError;
 // ─────────────────────────────────────────────────────────────────────────────
 // Domain separator — prevents cross-protocol hash collisions.
 // ─────────────────────────────────────────────────────────────────────────────
-const DOMAIN: &[u8] = b"very-prince-cap-v1";
+const DOMAIN: &[u8] = b"stellar-pay-cap-v1";
 
 // Temporary storage key prefix for consumed-capability flags.
 const CAP_USED_PREFIX: &str = "cap_used";

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# pitr-restore.sh – Point-In-Time Recovery for the Very-Prince PostgreSQL cluster
+# pitr-restore.sh – Point-In-Time Recovery for the Stellar-Pay PostgreSQL cluster
 # =============================================================================
 #
 # OVERVIEW
@@ -12,10 +12,10 @@
 #
 # PREREQUISITES
 # -------------
-#   • kubectl configured with access to the very-prince namespace
+#   • kubectl configured with access to the stellar-pay namespace
 #   • CloudNativePG operator running (kubectl cnpg plugin optional but helpful)
-#   • MinIO reachable at http://minio.very-prince.svc.cluster.local:9000
-#   • The source cluster (very-prince-pg) has WAL archiving enabled
+#   • MinIO reachable at http://minio.stellar-pay.svc.cluster.local:9000
+#   • The source cluster (stellar-pay-pg) has WAL archiving enabled
 #
 # USAGE
 # -----
@@ -31,28 +31,28 @@
 # POST-RECOVERY
 # -------------
 #   1. Validate the recovered cluster:
-#        kubectl exec -n very-prince very-prince-pg-restore-1 -- \
-#          psql -U postgres -d very_prince -c "SELECT count(*) FROM \"Transaction\";"
+#        kubectl exec -n stellar-pay stellar-pay-pg-restore-1 -- \
+#          psql -U postgres -d stellar_pay -c "SELECT count(*) FROM \"Transaction\";"
 #
 #   2. If the recovery is correct, promote it to production by updating
 #      the application DATABASE_URL to point at:
-#        very-prince-pg-restore-rw.very-prince.svc.cluster.local:5432
+#        stellar-pay-pg-restore-rw.stellar-pay.svc.cluster.local:5432
 #
 #   3. After validation, delete the old cluster if desired:
-#        kubectl delete cluster very-prince-pg -n very-prince
+#        kubectl delete cluster stellar-pay-pg -n stellar-pay
 #
-#   4. (Optional) Rename the restored cluster back to 'very-prince-pg' by
+#   4. (Optional) Rename the restored cluster back to 'stellar-pay-pg' by
 #      exporting its data and reimporting, or simply update all references.
 #
 # =============================================================================
 set -euo pipefail
 
 # ── Config ────────────────────────────────────────────────────────────────────
-NAMESPACE="${NAMESPACE:-very-prince}"
-SOURCE_CLUSTER="${SOURCE_CLUSTER:-very-prince-pg}"
-RESTORE_CLUSTER="${RESTORE_CLUSTER:-very-prince-pg-restore}"
-MINIO_ENDPOINT="${MINIO_ENDPOINT:-http://minio.very-prince.svc.cluster.local:9000}"
-MINIO_BUCKET="${MINIO_BUCKET:-very-prince-wal}"
+NAMESPACE="${NAMESPACE:-stellar-pay}"
+SOURCE_CLUSTER="${SOURCE_CLUSTER:-stellar-pay-pg}"
+RESTORE_CLUSTER="${RESTORE_CLUSTER:-stellar-pay-pg-restore}"
+MINIO_ENDPOINT="${MINIO_ENDPOINT:-http://minio.stellar-pay.svc.cluster.local:9000}"
+MINIO_BUCKET="${MINIO_BUCKET:-stellar-pay-wal}"
 DRY_RUN="${DRY_RUN:-false}"
 KUBECTL="${KUBECTL:-kubectl}"
 
@@ -77,7 +77,7 @@ fi
 
 # ── Print banner ──────────────────────────────────────────────────────────────
 echo "========================================================"
-echo " Very-Prince PostgreSQL PITR Restore"
+echo " Stellar-Pay PostgreSQL PITR Restore"
 echo "========================================================"
 echo " Namespace      : $NAMESPACE"
 echo " Source cluster : $SOURCE_CLUSTER"
@@ -128,8 +128,8 @@ metadata:
   labels:
     app.kubernetes.io/name: ${RESTORE_CLUSTER}
     app.kubernetes.io/component: database
-    app.kubernetes.io/part-of: very-prince
-    very-prince/restore: "true"
+    app.kubernetes.io/part-of: stellar-pay
+    stellar-pay/restore: "true"
 spec:
   instances: 1    # single instance for validation; scale up after confirmation
 
@@ -160,7 +160,7 @@ spec:
     storageClass: standard
 
   superuserSecret:
-    name: very-prince-pg-superuser-secret
+    name: stellar-pay-pg-superuser-secret
 
   # Do NOT archive WAL from the restore cluster to avoid corrupting source
   # backup: {}
@@ -202,15 +202,15 @@ echo ""
 echo "──────────────── Validation commands ────────────────────────────────"
 echo "# Connect to restored cluster:"
 echo "kubectl exec -n ${NAMESPACE} ${RESTORE_CLUSTER}-1 -- \\"
-echo "  psql -U postgres -d very_prince -c \"SELECT now();\""
+echo "  psql -U postgres -d stellar_pay -c \"SELECT now();\""
 echo ""
 echo "# Count transactions (sanity check):"
 echo "kubectl exec -n ${NAMESPACE} ${RESTORE_CLUSTER}-1 -- \\"
-echo "  psql -U postgres -d very_prince -c 'SELECT count(*) FROM \"Transaction\";'"
+echo "  psql -U postgres -d stellar_pay -c 'SELECT count(*) FROM \"Transaction\";'"
 echo ""
 echo "# Tail PostgreSQL logs:"
 echo "kubectl logs -n ${NAMESPACE} ${RESTORE_CLUSTER}-1 -f"
 echo "─────────────────────────────────────────────────────────────────────"
 echo ""
 echo "After validation, update DATABASE_URL to:"
-echo "  postgresql://very_prince_app:<password>@${RESTORE_CLUSTER}-rw.${NAMESPACE}.svc.cluster.local:5432/very_prince"
+echo "  postgresql://stellar_pay_app:<password>@${RESTORE_CLUSTER}-rw.${NAMESPACE}.svc.cluster.local:5432/stellar_pay"

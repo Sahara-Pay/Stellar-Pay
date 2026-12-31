@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Pixie Helm values – eBPF auto-instrumentation for very-prince
+# Pixie Helm values – eBPF auto-instrumentation for stellar-pay
 #
 # Pixie deploys a DaemonSet of eBPF probes that capture HTTP/tRPC request
 # latency, PostgreSQL wire-protocol queries, and DNS latency directly at the

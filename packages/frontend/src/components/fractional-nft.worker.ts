@@ -29,7 +29,7 @@ import type {
   NFTRarityTier,
   NFTVisualLayer,
   OwnershipSlice,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 // ── Worker state ──────────────────────────────────────────────────────────────
 

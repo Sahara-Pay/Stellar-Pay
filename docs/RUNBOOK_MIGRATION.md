@@ -76,7 +76,7 @@ Expected output: `true`
 
 Post to Discord, Twitter/X, and the project website within **1 hour** of pausing:
 
-> ⚠️ The very-prince V1 contract has been paused. No new deposits are accepted. All existing payout allocations remain claimable indefinitely. See RUNBOOK_MIGRATION.md for details.
+> ⚠️ The Stellar-Pay V1 contract has been paused. No new deposits are accepted. All existing payout allocations remain claimable indefinitely. See `docs/RUNBOOK_MIGRATION.md` for details.
 
 ---
 
@@ -88,7 +88,7 @@ Post to Discord, Twitter/X, and the project website within **1 hour** of pausing
 
 ```bash
 # From packages/backend
-npx ts-node scripts/snapshot-ledger.ts \
+npx tsx scripts/snapshot-ledger.ts \
   --contract $CONTRACT_ID \
   --network mainnet \
   --output snapshots/v1-final-$(date +%Y%m%d).json
@@ -133,10 +133,10 @@ The script queries the Soroban RPC for all `MaintainerBalance` ledger entries an
 
 Set the environment variable in Vercel (or your hosting provider):
 
-```
+```bash
 NEXT_PUBLIC_SUNSET_MODE=true
 NEXT_PUBLIC_SUNSET_DATE=2026-06-01
-NEXT_PUBLIC_SUNSET_MESSAGE="very-prince V1 is sunsetting. Please claim your payouts before June 1, 2026."
+NEXT_PUBLIC_SUNSET_MESSAGE="Stellar-Pay V1 is sunsetting. Please claim your payouts before June 1, 2026."
 ```
 
 The `layout.tsx` reads `NEXT_PUBLIC_SUNSET_MODE` and renders a sticky top banner when `true`.
@@ -153,7 +153,7 @@ The `layout.tsx` reads `NEXT_PUBLIC_SUNSET_MODE` and renders a sticky top banner
 
 After the sunset date, set:
 
-```
+```bash
 NEXT_PUBLIC_DISABLE_WALLET_CONNECT=true
 ```
 
@@ -169,7 +169,7 @@ This prevents new wallet connections while still allowing existing sessions to c
 
 ```bash
 soroban contract deploy \
-  --wasm packages/contracts/target/wasm32-unknown-unknown/release/very_prince.wasm \
+  --wasm packages/contracts/target/wasm32-unknown-unknown/release/stellar_pay_contracts.wasm \
   --source admin \
   --network mainnet
 ```
@@ -181,7 +181,7 @@ Save the new `CONTRACT_ID_V2`.
 Run the migration script which reads the V1 snapshot and calls `migrate_balance` on V2 for each entry:
 
 ```bash
-npx ts-node scripts/migrate-v1-to-v2.ts \
+npx tsx scripts/migrate-v1-to-v2.ts \
   --snapshot snapshots/v1-final-*.json \
   --v2-contract $CONTRACT_ID_V2 \
   --network mainnet
@@ -192,7 +192,7 @@ The script batches calls in groups of 100 to stay within Soroban fee limits.
 ### 5.3 Verify Migration
 
 ```bash
-npx ts-node scripts/verify-migration.ts \
+npx tsx scripts/verify-migration.ts \
   --snapshot snapshots/v1-final-*.json \
   --v2-contract $CONTRACT_ID_V2 \
   --network mainnet
@@ -212,7 +212,7 @@ Update `NEXT_PUBLIC_CONTRACT_ID` to `CONTRACT_ID_V2` and redeploy.
 
 ### 6.1 Contract Guarantee
 
-The V1 contract's `claim` function has **no admin gate** — it is callable by any maintainer at any time, regardless of the `paused` flag. This is enforced at the contract level and cannot be overridden by the admin keypair.
+The V1 contract's `claim_payout` function has **no admin gate** — it is callable by any maintainer at any time, regardless of the `paused` flag. This is enforced at the contract level and cannot be overridden by the admin keypair.
 
 ### 6.2 Direct Contract Interaction (No Frontend Required)
 
@@ -224,9 +224,8 @@ soroban contract invoke \
   --source maintainer-keypair \
   --network mainnet \
   -- \
-  claim \
-  --maintainer $MAINTAINER_ADDRESS \
-  --organization $ORG_ID
+  claim_payout \
+  --maintainer $MAINTAINER_ADDRESS
 ```
 
 ### 6.3 Publish Claim Instructions

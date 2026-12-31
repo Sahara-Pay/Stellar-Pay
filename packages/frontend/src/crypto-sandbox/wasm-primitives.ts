@@ -131,8 +131,8 @@ export async function instantiateCryptoWasm(
     throw new Error('Crypto sandbox requires the WebAssembly API.');
   }
   const W = provided.WebAssembly as typeof WebAssembly;
-  const module = await W.compile(CRYPTO_WASM_BYTES as BufferSource);
-  const instance = await W.instantiate(module);
+  const wasmModule = await W.compile(CRYPTO_WASM_BYTES as BufferSource);
+  const instance = await W.instantiate(wasmModule);
   const exports = instance.exports as unknown as Partial<CryptoWasmExports>;
   if (typeof exports.xorI32 !== 'function') {
     throw new Error('Crypto WASM module did not export xorI32 as a function.');

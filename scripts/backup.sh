@@ -7,8 +7,8 @@ echo "🗄️ Starting automated PostgreSQL backup..."
 # Variables
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 BACKUP_DIR="/tmp"
-BACKUP_FILE="${BACKUP_DIR}/very_prince_backup_${TIMESTAMP}.sql.gz"
-S3_BUCKET="${BACKUP_S3_BUCKET:-s3://Very-prince-backups/database/}"
+BACKUP_FILE="${BACKUP_DIR}/stellar_pay_backup_${TIMESTAMP}.sql.gz"
+S3_BUCKET="${BACKUP_S3_BUCKET:-s3://stellar-pay-backups/database/}"
 
 # Ensure required database variables are set
 if [ -z "$PGUSER" ] || [ -z "$PGPASSWORD" ] || [ -z "$PGDATABASE" ]; then

@@ -168,7 +168,7 @@ export default function PayoutsPage() {
           <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <div className="flex items-center gap-4">
               <Link href="/" className="flex items-center gap-2 text-white/60 transition-colors hover:text-white">
-                <span className="text-sm font-bold">VP</span>
+                <span className="text-sm font-bold">SP</span>
               </Link>
               <span className="text-white/20">/</span>
               <Link href="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>
@@ -199,7 +199,7 @@ export default function PayoutsPage() {
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-2 text-white/60 transition-colors hover:text-white">
-              <span className="text-sm font-bold">VP</span>
+              <span className="text-sm font-bold">SP</span>
             </Link>
             <span className="text-white/20">/</span>
             <Link href="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>

@@ -1,8 +1,8 @@
 /**
  * @file index.ts
- * @description Shared TypeScript interfaces for the very-prince monorepo.
+ * @description Shared TypeScript interfaces for the Stellar-Pay monorepo.
  *
- * Both `@very-prince/backend` and `@very-prince/frontend` import from here
+ * Both `@stellar-pay/backend` and `@stellar-pay/frontend` import from here
  * to ensure a single source of truth for all Soroban-derived data shapes.
  */
 

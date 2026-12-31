@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# very-prince — Terraform remote state infrastructure
+# stellar-pay — Terraform remote state infrastructure
 # ─────────────────────────────────────────────────────────────────────────────
 #
 # This root module provisions the AWS resources required to store and lock
-# Terraform state safely for the very-prince project.
+# Terraform state safely for the stellar-pay project.
 #
 # Resources created:
 #   - S3 bucket for Terraform state storage

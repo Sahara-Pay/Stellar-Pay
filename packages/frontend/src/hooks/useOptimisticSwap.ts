@@ -40,6 +40,7 @@
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import {
   predictPostSwapBalances,
+  predictPostSwapReserves,
   computeSwapOutput,
   validateSwapConstraints,
 } from "@/lib/fractionalSwapMath";

@@ -1,5 +1,5 @@
 #!/bin/bash
-# verify-backup.sh — Post-backup database integrity verification for very-prince
+# verify-backup.sh — Post-backup database integrity verification for stellar-pay
 # Validates that a PostgreSQL backup file is structurally sound and contains all
 # expected schema objects before it is relied upon for disaster recovery.
 #
@@ -64,10 +64,10 @@ count_matches() {
 BACKUP_FILE="${1:-}"
 
 if [ -z "$BACKUP_FILE" ]; then
-  info "No file argument provided. Searching /tmp for latest very_prince backup..."
-  BACKUP_FILE=$(ls -t /tmp/very_prince_backup_*.sql.gz 2>/dev/null | head -n 1)
+  info "No file argument provided. Searching /tmp for latest stellar_pay backup..."
+  BACKUP_FILE=$(ls -t /tmp/stellar_pay_backup_*.sql.gz 2>/dev/null | head -n 1)
   if [ -z "$BACKUP_FILE" ]; then
-    echo "❌ No backup files found in /tmp matching very_prince_backup_*.sql.gz"
+    echo "❌ No backup files found in /tmp matching stellar_pay_backup_*.sql.gz"
     exit 1
   fi
   info "Found: $BACKUP_FILE"

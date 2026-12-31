@@ -9,7 +9,7 @@
  *  3. useCRDTDraft – hook lifecycle, optimistic updates, cross-tab events
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as Y from 'yjs';
 
 // ── Dexie mock ────────────────────────────────────────────────────────────
@@ -17,7 +17,6 @@ import * as Y from 'yjs';
 // Use an in-memory store so Dexie doesn't try to open a real IDBFactory.
 vi.mock('@/db/db', () => {
   const store = new Map<string, unknown>();
-  const updateStore = new Map<string, unknown>();
 
   return {
     db: {
@@ -31,7 +30,7 @@ vi.mock('@/db/db', () => {
         toCollection: vi.fn(() => ({ last: vi.fn(async () => undefined) })),
       },
       crdtUpdates: {
-        put: vi.fn(async (row: { id: string }) => { updateStore.set(row.id, row); }),
+        put: vi.fn(async () => {}),
         update: vi.fn(async () => {}),
         where: vi.fn(() => ({
           equals: vi.fn(() => ({
@@ -255,7 +254,7 @@ describe('syncEngine', () => {
         ]),
         count: vi.fn().mockResolvedValue(1),
       }),
-    } as ReturnType<typeof db.crdtUpdates.where>);
+    } as unknown as ReturnType<typeof db.crdtUpdates.where>);
 
     await syncNow();
 

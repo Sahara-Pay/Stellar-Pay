@@ -11,7 +11,7 @@ variable "aws_region" {
 variable "project_name" {
   description = "Name of the project. Used for tagging."
   type        = string
-  default     = "very-prince"
+  default     = "stellar-pay"
 }
 
 variable "environment" {
@@ -23,13 +23,13 @@ variable "environment" {
 variable "state_bucket_name" {
   description = "Globally unique name of the S3 bucket that stores Terraform state."
   type        = string
-  default     = "very-prince-terraform-state"
+  default     = "stellar-pay-terraform-state"
 }
 
 variable "dynamodb_lock_table_name" {
   description = "Name of the DynamoDB table used for Terraform state locking."
   type        = string
-  default     = "very-prince-terraform-locks"
+  default     = "stellar-pay-terraform-locks"
 }
 
 # ──── Monitoring & ECS Variables ────────────────────────────────────────────
@@ -79,7 +79,7 @@ variable "webhook_dlq_depth_threshold" {
 variable "service_name" {
   description = "ECS service name (also used for log group prefix)"
   type        = string
-  default     = "very-prince-backend"
+  default     = "stellar-pay-backend"
 }
 
 variable "task_cpu" {

@@ -17,7 +17,7 @@ describe("db read replica routing", () => {
 
   it("extends Prisma with readReplicas when DATABASE_REPLICA_URL is set", async () => {
     process.env.DATABASE_REPLICA_URL =
-      "postgresql://reader:password@replica.example.com:5432/very_prince";
+      "postgresql://reader:password@replica.example.com:5432/stellar_pay";
 
     const readReplicasMock = vi.fn((config: { url: string }) => ({
       name: "readReplicas",
@@ -38,7 +38,7 @@ describe("db read replica routing", () => {
     const { prisma, prismaRead } = await import("./db.js");
 
     expect(readReplicasMock).toHaveBeenCalledWith({
-      url: "postgresql://reader:password@replica.example.com:5432/very_prince",
+      url: "postgresql://reader:password@replica.example.com:5432/stellar_pay",
     });
     expect(extendMock).toHaveBeenCalledOnce();
     expect(prismaRead).toBe(replicaClient);

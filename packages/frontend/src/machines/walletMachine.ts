@@ -28,7 +28,7 @@ import { getWalletAdapter, REQUIRED_NETWORK, type NetworkType } from '../lib/web
 
 // ── Session persistence ───────────────────────────────────────────────────────
 
-const SESSION_STORAGE_KEY = 'very-prince.wallet-session';
+const SESSION_STORAGE_KEY = 'stellar-pay.wallet-session';
 
 interface PersistedSession {
   rdns: string;

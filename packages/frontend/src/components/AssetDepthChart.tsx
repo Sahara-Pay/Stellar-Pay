@@ -253,10 +253,7 @@ export function AssetDepthChart({
 
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      const currentX = hoveredResult
-        ? // Use a centre fallback if no hovered coord available
-          rect.width / 2
-        : rect.width / 2;
+      const currentX = rect.width / 2;
       const nextX = e.key === "ArrowLeft" ? currentX - step : currentX + step;
       const clampedX = Math.max(64, Math.min(nextX, rect.width - 32));
       workerRef.current.postMessage({

@@ -1,6 +1,6 @@
 ﻿/**
  * @file api.ts
- * @description Backend API client for Very-prince.
+ * @description Backend API client for Stellar-Pay.
  */
 
 import type {
@@ -8,7 +8,7 @@ import type {
   PaginatedResponse,
   FundResponse,
   TopMaintainer,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 const BACKEND_URL = process.env["NEXT_PUBLIC_BACKEND_URL"] ?? "http://localhost:3001/api";
 

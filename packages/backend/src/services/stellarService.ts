@@ -90,7 +90,7 @@ import {
 import { decodeI128ToBigInt, stroopsToXlm } from "../utils/xdrDecoder.js";
 import { getSorobanRpcClient } from "./sorobanRpcService.js";
 import { logger } from "../utils/logger.js";
-import type { AccountInfo, ContractCallResult, PayoutEvent, ProfileStats } from "@very-prince/types";
+import type { AccountInfo, ContractCallResult, PayoutEvent, ProfileStats } from "@stellar-pay/types";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -257,8 +257,8 @@ export class StellarService {
   async readAllOrganizations(): Promise<string[]> {
     const startLedger = parseInt(process.env["PROFILE_START_LEDGER"] ?? "1", 10);
     
-    // topic[0] = Symbol("VeryPrince"), topic[1] = Symbol("org_registered")
-    const topic0 = nativeToScVal("VeryPrince", { type: "symbol" }).toXDR("base64");
+    // topic[0] = Symbol("StellarPay"), topic[1] = Symbol("org_registered")
+    const topic0 = nativeToScVal("StellarPay", { type: "symbol" }).toXDR("base64");
     const topic1 = nativeToScVal("org_registered", { type: "symbol" }).toXDR("base64");
 
     const eventsResponse = await this.rpcServer.getEvents({

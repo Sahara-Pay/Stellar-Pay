@@ -1,5 +1,5 @@
 /**
- * Next.js configuration for the Very-prince frontend.
+ * Next.js configuration for the Stellar-Pay frontend.
  *
  * Key notes:
  * - `NEXT_PUBLIC_*` variables are inlined at build time and safe for the browser.
@@ -102,7 +102,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.veryprince.com",
+        hostname: "**.stellar-pay.io",
       },
       {
         protocol: "https",
@@ -144,7 +144,7 @@ const nextConfig = {
       crypto: false,
     };
     // Allow ESM-style .js imports to resolve to .ts files
-    // (needed for @very-prince/types which uses "type": "module").
+    // (needed for @stellar-pay/types which uses "type": "module").
     config.resolve.extensionAlias = {
       ...config.resolve.extensionAlias,
       ".js": [".ts", ".tsx", ".js", ".jsx"],

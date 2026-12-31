@@ -403,7 +403,7 @@ mod tests {
             let floor = safe_div(&env, n, d, RoundingDirection::Floor);
             // floor * d must not exceed n (the numerator).
             proptest::prop_assert!(
-                floor.checked_mul(d).map_or(false, |v| v <= n),
+                floor.checked_mul(d).is_some_and(|v| v <= n),
                 "floor({n}/{d}) = {floor} but {floor} * {d} > {n}"
             );
         }
@@ -419,7 +419,7 @@ mod tests {
             let env = Env::default();
             let ceil = safe_div(&env, n, d, RoundingDirection::Ceiling);
             proptest::prop_assert!(
-                ceil.checked_mul(d).map_or(true, |v| v >= n),
+                ceil.checked_mul(d).is_none_or(|v| v >= n),
                 "ceil({n}/{d}) = {ceil} but {ceil} * {d} < {n}"
             );
         }

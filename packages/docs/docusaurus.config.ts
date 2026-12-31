@@ -3,15 +3,15 @@ import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 
 const config: Config = {
-  title: "very-prince",
+  title: "Stellar-Pay",
   tagline: "Stellar-Native Multi-Organization Payout Registry",
   favicon: "img/favicon.ico",
 
   url: "https://docs.tradeflow.app",
   baseUrl: "/",
 
-  organizationName: "Zakky-Fat",
-  projectName: "Very-Prince",
+  organizationName: "Sahara-Pay",
+  projectName: "Stellar-Pay",
 
   onBrokenLinks: "throw",
   onBrokenMarkdownLinks: "warn",
@@ -28,7 +28,7 @@ const config: Config = {
         docs: {
           sidebarPath: "./sidebars.ts",
           editUrl:
-            "https://github.com/Zakky-Fatty/Very-prince/tree/main/packages/docs/",
+            "https://github.com/Sahara-Pay/Stellar-Pay/tree/main/packages/docs/",
         },
         blog: false,
         theme: {
@@ -41,9 +41,9 @@ const config: Config = {
   themeConfig: {
     image: "img/docusaurus-social-card.jpg",
     navbar: {
-      title: "very-prince",
+      title: "Stellar-Pay",
       logo: {
-        alt: "very-prince Logo",
+        alt: "Stellar-Pay Logo",
         src: "img/logo.svg",
       },
       items: [
@@ -54,7 +54,7 @@ const config: Config = {
           label: "Docs",
         },
         {
-          href: "https://github.com/Zakky-Fatty/Very-prince",
+          href: "https://github.com/Sahara-Pay/Stellar-Pay",
           label: "GitHub",
           position: "right",
         },
@@ -82,12 +82,12 @@ const config: Config = {
           items: [
             {
               label: "GitHub",
-              href: "https://github.com/Zakky-Fatty/Very-prince",
+              href: "https://github.com/Sahara-Pay/Stellar-Pay",
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} very-prince. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} Stellar-Pay. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

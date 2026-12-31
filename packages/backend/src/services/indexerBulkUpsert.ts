@@ -15,8 +15,7 @@
  * completes in a *handful* of database round-trips regardless of batch size:
  *
  *   - Rows are accumulated in typed batches (see `IndexerBatch`).
- *   - Each model is flushed with a single parameterized `CTE + UNNEST` query
- *     (the same pattern already used by `src/ledger/sql/bulk-upsert-blocks.sql`).
+ *   - Each model is flushed with a single parameterized `CTE + UNNEST` query.
  *   - All statements run inside one interactive `$transaction`, chunked to stay
  *     well under Postgres' 65,535 bound-parameter limit.
  *   - The event loop is yielded between chunks so parallel HTTP / tRPC /

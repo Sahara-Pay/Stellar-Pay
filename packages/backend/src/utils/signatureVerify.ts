@@ -26,9 +26,9 @@ export type SignatureVerifyResult = SignatureVerifySuccess | SignatureVerifyFail
 export interface VerifySignatureInput {
   /** Raw body string (exactly as received — never re-serialized JSON) */
   payload: string;
-  /** Value of X-Very-prince-Signature (hex HMAC-SHA256) */
+  /** Value of X-Stellar-Pay-Signature (hex HMAC-SHA256) */
   signature: string | undefined;
-  /** Value of X-Very-prince-Timestamp (ISO-8601) */
+  /** Value of X-Stellar-Pay-Timestamp (ISO-8601) */
   timestamp: string | undefined;
   /** Organization (or endpoint) webhook secret */
   secret: string;
@@ -67,7 +67,7 @@ export function verifySignature(input: VerifySignatureInput): SignatureVerifyRes
     return {
       valid: false,
       reason: "missing_signature",
-      message: "Missing X-Very-prince-Signature header",
+      message: "Missing X-Stellar-Pay-Signature header",
     };
   }
 
@@ -75,7 +75,7 @@ export function verifySignature(input: VerifySignatureInput): SignatureVerifyRes
     return {
       valid: false,
       reason: "missing_timestamp",
-      message: "Missing X-Very-prince-Timestamp header",
+      message: "Missing X-Stellar-Pay-Timestamp header",
     };
   }
 

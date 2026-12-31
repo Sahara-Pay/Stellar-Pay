@@ -353,8 +353,7 @@ function renderFrame(): void {
       if (i === 0) {
         ctx.lineTo(x, y);
       } else {
-        const prevX = priceToX(askPrices[i - 1]!, priceMin, priceRange, chartW);
-        ctx.lineTo(x, prevY(askPrices, askCumVol, i - 1, priceMin, priceRange, chartW, chartH));
+        ctx.lineTo(x, prevY(askCumVol, i - 1, chartH));
         ctx.lineTo(x, y);
       }
     }
@@ -374,7 +373,6 @@ function renderFrame(): void {
       if (i === 0) {
         ctx.lineTo(x, y);
       } else {
-        const prevX = priceToX(askPrices[i - 1]!, priceMin, priceRange, chartW);
         ctx.lineTo(x, volToY(askCumVol[i - 1]!, chartH));
         ctx.lineTo(x, y);
       }
@@ -435,12 +433,7 @@ function renderFrame(): void {
     const hoveredPrice = priceMin + ((hoverX - PADDING_LEFT) / chartW) * priceRange;
 
     // Snap to the nearest bid or ask level
-    const { side, price: snapPrice, cumVol: snapVol } = snapToNearestLevel(
-      hoveredPrice,
-      priceMin,
-      priceRange,
-      chartW
-    );
+    const { side, price: snapPrice, cumVol: snapVol } = snapToNearestLevel(hoveredPrice);
 
     // Vertical crosshair line
     ctx.save();
@@ -498,12 +491,8 @@ function renderFrame(): void {
 
 /** Get the Y for the previous ask step to avoid recomputing price coords. */
 function prevY(
-  prices: Float64Array,
   cumVols: Float64Array,
   idx: number,
-  _priceMin: number,
-  _priceRange: number,
-  _chartW: number,
   chartH: number
 ): number {
   return volToY(cumVols[idx]!, chartH);
@@ -511,10 +500,7 @@ function prevY(
 
 /** Snap mouse X to the nearest order book level price, returning metadata. */
 function snapToNearestLevel(
-  price: number,
-  priceMin: number,
-  priceRange: number,
-  chartW: number
+  price: number
 ): { side: "bid" | "ask" | null; price: number; cumVol: number } {
   let bestDist = Infinity;
   let result: { side: "bid" | "ask" | null; price: number; cumVol: number } = {
@@ -703,12 +689,7 @@ self.onmessage = (event: MessageEvent<InboundDepthChartMessage>): void => {
             : 1;
         const priceRange = priceMax - priceMin;
         const hoveredPrice = priceMin + ((hoverX - PADDING_LEFT) / chartW) * priceRange;
-        const { side, price: snapPrice, cumVol } = snapToNearestLevel(
-          hoveredPrice,
-          priceMin,
-          priceRange,
-          chartW
-        );
+        const { side, price: snapPrice, cumVol } = snapToNearestLevel(hoveredPrice);
         self.postMessage({
           type: "HOVER_RESULT",
           side,

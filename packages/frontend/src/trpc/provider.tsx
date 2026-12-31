@@ -1,6 +1,6 @@
 /**
  * @file provider.tsx
- * @description tRPC React Query provider for the Very-prince frontend.
+ * @description tRPC React Query provider for the Stellar-Pay frontend.
  */
 
 'use client';

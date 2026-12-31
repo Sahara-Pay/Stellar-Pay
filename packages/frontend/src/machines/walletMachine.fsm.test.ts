@@ -37,7 +37,7 @@ const mockGetPublicKey = freighterApi.getPublicKey as ReturnType<typeof vi.fn>;
 const mockGetNetwork = freighterApi.getNetwork as ReturnType<typeof vi.fn>;
 const mockSignTransaction = freighterApi.signTransaction as ReturnType<typeof vi.fn>;
 
-const SESSION_KEY = 'very-prince.wallet-session';
+const SESSION_KEY = 'stellar-pay.wallet-session';
 const FREIGHTER_RDNS = 'app.freighter';
 
 function mockSuccessfulFreighter(publicKey = 'GABC123', network: 'PUBLIC' | 'TESTNET' = 'TESTNET') {

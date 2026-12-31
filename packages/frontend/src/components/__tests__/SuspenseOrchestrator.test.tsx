@@ -197,7 +197,7 @@ describe("SuspenseOrchestrator", () => {
     expect(screen.getByTestId("mutation-result").textContent).toBe("success_output");
 
     const failureMutation = vi.fn().mockRejectedValue(new Error("mutation_error_msg"));
-    const { rerender } = render(<MutationComponent mutationFn={failureMutation} />);
+    render(<MutationComponent mutationFn={failureMutation} />);
 
     await act(async () => {
       screen.getByTestId("mutate-btn").click();

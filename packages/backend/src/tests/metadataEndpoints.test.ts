@@ -111,9 +111,9 @@ const {
   return { mockStellarService, cacheStore, mockSafeGet, mockSafeSet, mockPrisma };
 });
 
-// ─── Mock: @very-prince/types ────────────────────────────────────────────────
+// ─── Mock: @stellar-pay/types ────────────────────────────────────────────────
 
-vi.mock("@very-prince/types", () => ({}));
+vi.mock("@stellar-pay/types", () => ({}));
 
 // ─── Mock: services/stellarService ──────────────────────────────────────────
 
@@ -254,14 +254,6 @@ vi.mock("../services/webhookService.js", () => ({
     getConfig: vi.fn().mockResolvedValue({}),
     updateConfig: vi.fn().mockResolvedValue({}),
     sendTestWebhook: vi.fn().mockResolvedValue({}),
-  },
-}));
-
-// ─── Mock: services/emailService ────────────────────────────────────────────
-
-vi.mock("../services/emailService.js", () => ({
-  emailService: {
-    sendPayoutNotification: vi.fn().mockResolvedValue({}),
   },
 }));
 

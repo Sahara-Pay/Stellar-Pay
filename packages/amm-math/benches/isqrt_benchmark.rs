@@ -118,13 +118,13 @@ fn benchmark_comparison_with_naive(c: &mut Criterion) {
     let mut group = c.benchmark_group("comparison");
     
     // Naive implementation for comparison
-    fn isqrt_naive(mut n: u128) -> Option<u128> {
+    fn isqrt_naive(n: u128) -> Option<u128> {
         if n == 0 {
             return Some(0);
         }
         
         let mut x = n;
-        let mut y = (x + 1) / 2;
+        let mut y = x.div_ceil(2);
         
         while y < x {
             x = y;

@@ -1,5 +1,5 @@
 # =============================================================================
-# Kustomize root – Very-Prince k8s infrastructure
+# Kustomize root – Stellar-Pay k8s infrastructure
 # =============================================================================
 # Apply everything:
 #   kubectl apply -k k8s/
@@ -10,11 +10,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: very-prince
+namespace: stellar-pay
 
 commonLabels:
   app.kubernetes.io/managed-by: kustomize
-  app.kubernetes.io/part-of: very-prince
+  app.kubernetes.io/part-of: stellar-pay
 
 resources:
   # Namespace must exist before any other resource
@@ -42,7 +42,7 @@ patches:
   #       value: gp3
   #   target:
   #     kind: Cluster
-  #     name: very-prince-pg
+  #     name: stellar-pay-pg
 
   # ── Replica count override ─────────────────────────────────────────────────
   # Uncomment to scale PgBouncer independently
@@ -59,10 +59,10 @@ patches:
 # (supplement to pgbouncer-config ConfigMap in deployment.yaml)
 # =============================================================================
 # configMapGenerator:
-#   - name: very-prince-env
+#   - name: stellar-pay-env
 #     literals:
-#       - POSTGRES_DB=very_prince
-#       - POSTGRES_HOST=very-prince-pg-rw
+#       - POSTGRES_DB=stellar_pay
+#       - POSTGRES_HOST=stellar-pay-pg-rw
 
 # =============================================================================
 # Images – pin image digests for production air-gapped environments

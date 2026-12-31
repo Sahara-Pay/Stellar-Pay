@@ -64,7 +64,7 @@ const docs = new Map<string, Y.Doc>();
  * applied to Tab B without a server round-trip.
  */
 const bc = typeof BroadcastChannel !== 'undefined'
-  ? new BroadcastChannel('very-prince:crdt-sync')
+  ? new BroadcastChannel('stellar-pay:crdt-sync')
   : null;
 
 // ── Helpers ────────────────────────────────────────────────────────────────

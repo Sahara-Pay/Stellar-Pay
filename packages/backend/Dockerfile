@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 #
-# Backend image for @very-prince/backend.
+# Backend image for @stellar-pay/backend.
 #
 # Build strategy:
 #   base       - shared Alpine + native deps (libc6-compat, openssl for Prisma).
@@ -56,7 +56,7 @@ COPY packages/types/package.json   ./packages/types/package.json
 COPY packages/frontend/package.json ./packages/frontend/package.json
 COPY packages/docs/package.json    ./packages/docs/package.json
 
-RUN turbo prune @very-prince/backend --docker
+RUN turbo prune @stellar-pay/backend --docker
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 3: Install dependencies from the pruned lockfile (no source yet)
@@ -82,7 +82,7 @@ RUN --mount=type=cache,target=/root/.npm,id=npm-cache \
 FROM deps AS builder
 
 # Supplied by Jenkins so the pipeline controls the Turborepo build scope.
-ARG TURBO_FILTER=--filter=@very-prince/backend...
+ARG TURBO_FILTER=--filter=@stellar-pay/backend...
 
 # Copy build configuration and source. Source is copied AFTER `npm ci` so
 # changes to application code do not invalidate the deps layer.
@@ -94,7 +94,7 @@ COPY packages/backend ./packages/backend
 # downloaded engines instead of re-fetching them on every build.
 RUN --mount=type=cache,target=/app/node_modules/.cache,sharing=locked \
     --mount=type=cache,target=/root/.npm,id=npm-cache \
-    npx prisma generate --schema=packages/backend/prisma/schema.prisma
+    npx prisma generate --schema=packages/backend/prisma/schema
 
 # Turbo build: cache mounts keep the npm cache, the shared `.cache`, and
 # the per-package `.turbo` cache warm across runs.

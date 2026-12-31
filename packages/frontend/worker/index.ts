@@ -57,6 +57,7 @@ async function replayQueue() {
       for (let i = 0; i < entries.length; i++) {
         const entry = entries[i];
         const key = keys[i];
+        if (!entry || key === undefined) continue;
         
         try {
           const res = await fetch(entry.url, {

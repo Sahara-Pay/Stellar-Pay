@@ -15,12 +15,12 @@ import { t } from "./trpc.js";
 import { webhookService } from "../services/webhookService.js";
 import { logger } from "../utils/logger.js";
 import { type WebhookEventData } from "../schemas/webhookJobSchemas.js";
-import { streamWebhookBatchResults, nonBlockingStringify, safeStringify } from "../utils/streamingJson.js";
+import { streamWebhookBatchResults } from "../utils/streamingJson.js";
 import type {
   BlockchainEventMetadata,
   IndexerEventMetadata,
   WebhookIngestMetadata,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 // Extended Zod schemas for Web3 blockchain/indexer webhook payloads
 const blockchainEventSchema: z.ZodType<BlockchainEventMetadata> = z.object({

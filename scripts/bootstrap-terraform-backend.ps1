@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # bootstrap-terraform-backend.ps1
 #
-# Bootstraps the S3 + DynamoDB Terraform backend for the very-prince project
+# Bootstraps the S3 + DynamoDB Terraform backend for the stellar-pay project
 # on native Windows (no WSL required). Mirrors scripts/bootstrap-terraform-backend.sh.
 #
 # Usage:
@@ -9,8 +9,8 @@
 #
 # Parameters:
 #   -Region              AWS region (default: us-east-1)
-#   -StateBucketName     S3 bucket for state (default: very-prince-terraform-state)
-#   -DynamoDbLockTable   DynamoDB lock table (default: very-prince-terraform-locks)
+#   -StateBucketName     S3 bucket for state (default: stellar-pay-terraform-state)
+#   -DynamoDbLockTable   DynamoDB lock table (default: stellar-pay-terraform-locks)
 # ─────────────────────────────────────────────────────────────────────────────
 
 #requires -Version 5.1
@@ -18,8 +18,8 @@
 [CmdletBinding()]
 param(
     [string]$Region = 'us-east-1',
-    [string]$StateBucketName = 'very-prince-terraform-state',
-    [string]$DynamoDbLockTable = 'very-prince-terraform-locks',
+    [string]$StateBucketName = 'stellar-pay-terraform-state',
+    [string]$DynamoDbLockTable = 'stellar-pay-terraform-locks',
     [switch]$Help
 )
 

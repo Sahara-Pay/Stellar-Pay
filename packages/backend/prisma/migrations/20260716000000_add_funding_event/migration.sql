@@ -1,5 +1,5 @@
 -- Migration: add_funding_event
--- Resolves: https://github.com/Sahara-Pay/Very-Prince/issues/16
+-- Resolves: https://github.com/Sahara-Pay/Stellar-Pay/issues/16
 --
 -- Creates the FundingEvent table to persist every on-chain OrgFunded event.
 -- This enables a single SQL aggregation (SUM) for total funds raised,

@@ -37,10 +37,6 @@ interface DeleteRequest {
   key: string;
 }
 
-interface QuotaRequest {
-  type: 'getQuota';
-}
-
 interface LRURequest {
   type: 'evictLRU';
   bytesNeeded: number;
@@ -56,7 +52,7 @@ interface WorkerResponse {
 // Binary serialization format for OHLCV data
 // Layout per candlestick: [timestamp(8B)][open(8B)][high(8B)][low(8B)][close(8B)][volume(8B)] = 48 bytes
 const CANDLESTICK_SIZE = 48; // 6 * 8 bytes (Float64)
-const METADATA_SIZE = 32; // version(4) + lastUpdated(8) + recordCount(8) + oldestTimestamp(8) + newestTimestamp(8) + fileSize(8) = 44 bytes, rounded to 48 for alignment
+const METADATA_SIZE = 48; // version(4) + lastUpdated(8) + recordCount(8) + oldestTimestamp(8) + newestTimestamp(8) + fileSize(8) = 44 bytes, rounded to 48 for alignment
 
 function serializeCandlestick(data: CandlestickData): Uint8Array {
   const buffer = new ArrayBuffer(CANDLESTICK_SIZE);
@@ -136,9 +132,12 @@ class OPFSStorageManager {
     if (!this.opfsRoot) return;
     
     let total = 0;
-    for await (const [name, handle] of this.opfsRoot.entries()) {
+    const iterableRoot = this.opfsRoot as FileSystemDirectoryHandle & {
+      entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
+    };
+    for await (const [, handle] of iterableRoot.entries()) {
       if (handle.kind === 'file') {
-        const file = await handle.getFile();
+        const file = await (handle as FileSystemFileHandle).getFile();
         total += file.size;
       }
     }
@@ -215,8 +214,8 @@ class OPFSStorageManager {
     const fileHandle = await this.opfsRoot!.getFileHandle(key, { create: true });
     const writable = await fileHandle.createWritable();
     
-    await writable.write(metadataBuffer);
-    await writable.write(dataBuffer);
+    await writable.write(metadataBuffer.buffer as ArrayBuffer);
+    await writable.write(dataBuffer.buffer as ArrayBuffer);
     await writable.close();
 
     updateLRU(key);
@@ -265,7 +264,6 @@ class OPFSStorageManager {
     if (!this.opfsRoot) await this.init();
     await this.calculateUsage();
     
-    const estimate = await navigator.storage.estimate();
     return {
       used: this.currentUsage,
       limit: this.maxStorageBytes,

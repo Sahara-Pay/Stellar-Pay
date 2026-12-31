@@ -1,5 +1,5 @@
 #[cfg(test)]
-mod sdk_compatibility_tests {
+mod tests {
     use soroban_sdk::testutils::{Address as _, Ledger as _};
     use soroban_sdk::{symbol_short, Address, Bytes, Env, IntoVal, Symbol};
 
@@ -128,7 +128,7 @@ mod sdk_compatibility_tests {
         env.mock_all_auths();
         
         let token_admin = Address::generate(&env);
-        let token_contract_id = env.register_stellar_asset_contract_v2(token_admin.clone());
+        let _ = env.register_stellar_asset_contract_v2(token_admin.clone());
         
         let contract_id = env.register(crate::PayoutRegistry, ());
         let client = crate::PayoutRegistryClient::new(&env, &contract_id);

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "name": "very-prince-frontend",
+  "name": "stellar-pay-frontend",
   "buildCommand": "cd packages/frontend && npm run build",
   "outputDirectory": "packages/frontend/.next",
   "installCommand": "npm install",
@@ -17,7 +17,7 @@
     }
   ],
   "env": {
-    "NEXT_PUBLIC_API_URL": "https://api-staging.veryprince.com"
+    "NEXT_PUBLIC_API_URL": "https://api-staging.stellar-pay.io"
   },
   "git": {
     "deploymentEnabled": {

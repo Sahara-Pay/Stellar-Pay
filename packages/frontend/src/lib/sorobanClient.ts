@@ -17,7 +17,7 @@ import {
   Horizon,
 } from "@stellar/stellar-sdk";
 import type { MaintainerBalance, Organization } from "./contractTypes";
-import { PrinceError, PrinceErrorMessage } from "@very-prince/types";
+import { PrinceError, PrinceErrorMessage } from "@stellar-pay/types";
 
 // ─── Network Configuration ────────────────────────────────────────────────────
 
@@ -224,7 +224,7 @@ class SorobanClient {
       // (listeners are optional and this is safe to call in browser)
       // @ts-ignore window in Node builds will be undefined; guard at runtime
       if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("very-prince:xdr-debug", {
+        const ev = new CustomEvent("stellar-pay:xdr-debug", {
           detail: { type: "unsigned", label: "fund_org", xdr },
         });
         window.dispatchEvent(ev);
@@ -259,7 +259,7 @@ class SorobanClient {
     const xdr = preparedTx.toXDR();
     try {
       if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("very-prince:xdr-debug", {
+        const ev = new CustomEvent("stellar-pay:xdr-debug", {
           detail: { type: "unsigned", label: "claim_payout", xdr },
         });
         window.dispatchEvent(ev);
@@ -302,7 +302,7 @@ class SorobanClient {
     const xdr = preparedTx.toXDR();
     try {
       if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("very-prince:xdr-debug", {
+        const ev = new CustomEvent("stellar-pay:xdr-debug", {
           detail: { type: "unsigned", label: "allocate_payout", xdr },
         });
         window.dispatchEvent(ev);
@@ -342,7 +342,7 @@ class SorobanClient {
     const xdr = preparedTx.toXDR();
     try {
       if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("very-prince:xdr-debug", {
+        const ev = new CustomEvent("stellar-pay:xdr-debug", {
           detail: { type: "unsigned", label: "update_org_metadata", xdr },
         });
         window.dispatchEvent(ev);
@@ -401,7 +401,7 @@ class SorobanClient {
     const xdr = preparedTx.toXDR();
     try {
       if (typeof window !== "undefined" && (window as any).dispatchEvent) {
-        const ev = new CustomEvent("very-prince:xdr-debug", {
+        const ev = new CustomEvent("stellar-pay:xdr-debug", {
           detail: { type: "unsigned", label: "token_swap", xdr },
         });
         window.dispatchEvent(ev);

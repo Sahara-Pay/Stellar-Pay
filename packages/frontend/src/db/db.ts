@@ -23,7 +23,7 @@ export class AppDB extends Dexie {
   syncState!: EntityTable<SyncState, 'lastPullTime'>;
 
   constructor() {
-    super('VeryPrinceDB');
+    super('StellarPayDB');
 
     // v1 – original schema
     this.version(1).stores({

@@ -14,7 +14,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import type { FractionalShare, NFTRarityTier, NFTVisualLayer } from "@very-prince/types";
+import type { FractionalShare, NFTRarityTier, NFTVisualLayer } from "@stellar-pay/types";
 
 // We can't import from a .worker.ts module directly inside Vitest without a
 // worker loader; to keep the suite green we replicate the core helpers as

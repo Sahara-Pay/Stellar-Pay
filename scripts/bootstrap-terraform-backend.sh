@@ -2,7 +2,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # bootstrap-terraform-backend.sh
 #
-# Bootstraps the S3 + DynamoDB Terraform backend for the very-prince project
+# Bootstraps the S3 + DynamoDB Terraform backend for the stellar-pay project
 # on Linux/macOS/WSL. This script:
 #
 #   1. Verifies that the Terraform CLI is installed and AWS credentials work.
@@ -21,8 +21,8 @@
 #
 # Required environment:
 #   AWS_REGION            (default: us-east-1)
-#   STATE_BUCKET_NAME     (default: very-prince-terraform-state)
-#   DYNAMODB_LOCK_TABLE   (default: very-prince-terraform-locks)
+#   STATE_BUCKET_NAME     (default: stellar-pay-terraform-state)
+#   DYNAMODB_LOCK_TABLE   (default: stellar-pay-terraform-locks)
 # ─────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
@@ -37,8 +37,8 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
 fi
 
 AWS_REGION="${AWS_REGION:-us-east-1}"
-STATE_BUCKET_NAME="${STATE_BUCKET_NAME:-very-prince-terraform-state}"
-DYNAMODB_LOCK_TABLE="${DYNAMODB_LOCK_TABLE:-very-prince-terraform-locks}"
+STATE_BUCKET_NAME="${STATE_BUCKET_NAME:-stellar-pay-terraform-state}"
+DYNAMODB_LOCK_TABLE="${DYNAMODB_LOCK_TABLE:-stellar-pay-terraform-locks}"
 
 # ─── Pre-flight checks ───────────────────────────────────────────────────────
 

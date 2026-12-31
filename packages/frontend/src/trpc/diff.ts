@@ -6,42 +6,49 @@
 export interface PatchOperation {
   op: 'add' | 'remove' | 'replace';
   path: string;
-  value?: any;
+  value?: unknown;
 }
 
 /**
  * Applies a list of RFC 6902 JSON patch operations to a base object and returns the modified copy.
  */
-export function applyPatch(obj: any, patches: PatchOperation[]): any {
+export function applyPatch<T>(obj: T, patches: PatchOperation[]): T {
   if (obj === null || obj === undefined) {
     throw new Error('Cannot apply patch to null or undefined');
   }
 
   // Deep clone to prevent mutations of the original cached object
-  const newObj = JSON.parse(JSON.stringify(obj));
+  const newObj = JSON.parse(JSON.stringify(obj)) as Record<string, unknown>;
 
   for (const patch of patches) {
     if (patch.path === '') {
       if (patch.op === 'replace') {
-        return patch.value;
+        return patch.value as T;
       }
       continue;
     }
 
     const parts = patch.path.split('/').slice(1).map(unescapeKey);
-    let current = newObj;
-    
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (current[part] === undefined || current[part] === null) {
-        // Automatically construct nested paths if missing (resiliency fallback)
-        current[part] = /^\d+$/.test(parts[i + 1]) ? [] : {};
-      }
-      current = current[part];
+    const lastPart = parts[parts.length - 1];
+    if (lastPart === undefined) {
+      continue;
     }
 
-    const lastPart = parts[parts.length - 1];
-    
+    let current: Record<string, unknown> | unknown[] = newObj;
+
+    for (let i = 0; i < parts.length - 1; i++) {
+      const part = parts[i];
+      if (part === undefined) continue;
+      const nextPart = parts[i + 1];
+      const record = current as Record<string, unknown>;
+
+      if (record[part] === undefined || record[part] === null) {
+        // Automatically construct nested paths if missing (resiliency fallback)
+        record[part] = nextPart !== undefined && /^\d+$/.test(nextPart) ? [] : {};
+      }
+      current = record[part] as Record<string, unknown> | unknown[];
+    }
+
     if (patch.op === 'add') {
       if (Array.isArray(current)) {
         const index = parseInt(lastPart, 10);
@@ -57,11 +64,16 @@ export function applyPatch(obj: any, patches: PatchOperation[]): any {
         delete current[lastPart];
       }
     } else if (patch.op === 'replace') {
-      current[lastPart] = patch.value;
+      if (Array.isArray(current)) {
+        const index = parseInt(lastPart, 10);
+        current[index] = patch.value;
+      } else {
+        current[lastPart] = patch.value;
+      }
     }
   }
 
-  return newObj;
+  return newObj as T;
 }
 
 function unescapeKey(key: string): string {

@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from "fastify";
-import type { HealthResponse } from "@very-prince/types";
+import type { HealthResponse } from "@stellar-pay/types";
 
 const API_VERSION = "0.1.0";
 

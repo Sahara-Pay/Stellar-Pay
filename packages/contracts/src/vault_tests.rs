@@ -1,6 +1,6 @@
 #[cfg(test)]
-mod vault_tests {
-    use crate::{PayoutRegistry, PayoutRegistryClient, PrinceError};
+mod tests {
+    use crate::{PayoutRegistry, PayoutRegistryClient};
     use soroban_sdk::testutils::{Address as _, Ledger as _};
     use soroban_sdk::{token, Address, Env, Vec};
 

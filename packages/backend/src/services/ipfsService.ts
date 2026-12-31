@@ -1,10 +1,8 @@
-import axios from 'axios';
-import FormData from 'form-data';
 import { logger } from '../utils/logger.js';
 
 /**
  * Service to handle metadata uploads to IPFS.
- * This implementation uses Pinata as the IPFS provider.
+ * This implementation uses Pinata as the IPFS provider via native Fetch/FormData.
  */
 export class IpfsService {
   private readonly pinataUrl = 'https://api.pinata.cloud/pinning/pinFileToIPFS';
@@ -13,7 +11,7 @@ export class IpfsService {
 
   /**
    * Uploads organization metadata (logo and description) to IPFS.
-   * 
+   *
    * @param name - Organization name
    * @param description - Organization description
    * @param logoBase64 - Optional base64 encoded logo image
@@ -32,24 +30,30 @@ export class IpfsService {
       name,
       description,
       logo: logoBase64,
-      version: "1.0",
+      version: '1.0',
       updatedAt: new Date().toISOString(),
     };
 
-    const data = new FormData();
-    const buffer = Buffer.from(JSON.stringify(metadata));
-    data.append('file', buffer, { filename: 'metadata.json' });
+    const formData = new FormData();
+    const blob = new Blob([JSON.stringify(metadata)], { type: 'application/json' });
+    formData.append('file', blob, 'metadata.json');
 
     try {
-      const response = await axios.post(this.pinataUrl, data, {
+      const response = await fetch(this.pinataUrl, {
+        method: 'POST',
         headers: {
-          ...data.getHeaders(),
-          'pinata_api_key': this.apiKey,
-          'pinata_secret_api_key': this.secretKey,
+          pinata_api_key: this.apiKey,
+          pinata_secret_api_key: this.secretKey,
         },
+        body: formData,
       });
 
-      const cid = response.data.IpfsHash;
+      if (!response.ok) {
+        throw new Error(`Pinata request failed with status ${response.status}`);
+      }
+
+      const payload = (await response.json()) as { IpfsHash: string };
+      const cid = payload.IpfsHash;
       logger.info({ name, cid }, 'Uploaded organization metadata to IPFS');
       return cid;
     } catch (error) {

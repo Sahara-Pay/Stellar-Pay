@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import { xdr } from "@stellar/stellar-sdk";
+import { Address, Asset, StrKey, xdr } from "@stellar/stellar-sdk";
 import {
   XdrOperationCard,
+  type DecodedContractArg,
   type DecodedOperation,
   type OperationType,
 } from "./XdrOperationCard";
@@ -13,7 +14,6 @@ import { HeaderSkeleton, OperationSkeleton } from "./XdrStreamSkeletons";
 
 function decodeOperationType(opType: xdr.OperationType): OperationType {
   const map: Partial<Record<string, OperationType>> = {
-    invokeContract: "invoke_contract",
     createAccount: "create_account",
     payment: "payment",
     pathPaymentStrictReceive: "path_payment_strict_receive",
@@ -45,13 +45,66 @@ function decodeOperationType(opType: xdr.OperationType): OperationType {
   return map[name] ?? "unknown";
 }
 
-function formatAddress(scAddress: xdr.ScAddress): string {
-  if (scAddress.switch() === xdr.ScAddressType.scAddressTypeAccount()) {
-    const accountId = scAddress.accountId();
-    return accountId.ed25519()?.toString("hex") ?? accountId.toString();
+function formatScAddress(scAddress: xdr.ScAddress): string {
+  try {
+    return Address.fromScAddress(scAddress).toString();
+  } catch {
+    if (scAddress.switch() === xdr.ScAddressType.scAddressTypeAccount()) {
+      const accountId = scAddress.accountId();
+      return accountId.ed25519()?.toString("hex") ?? "unknown";
+    }
+    const contractId = scAddress.contractId();
+    return contractId ? `contract:${Buffer.from(contractId).toString("hex")}` : "unknown";
   }
-  const contractId = scAddress.contractId();
-  return contractId ? `contract:${contractId.toString("hex")}` : "unknown";
+}
+
+function formatMuxedAccount(muxed: xdr.MuxedAccount): string {
+  try {
+    if (muxed.switch() === xdr.CryptoKeyType.keyTypeEd25519()) {
+      return StrKey.encodeEd25519PublicKey(muxed.ed25519());
+    }
+    if (muxed.switch() === xdr.CryptoKeyType.keyTypeMuxedEd25519()) {
+      return StrKey.encodeEd25519PublicKey(muxed.med25519().ed25519());
+    }
+  } catch {
+    // Fallback to base64 XDR if key encoding fails
+  }
+  return muxed.toXDR("base64");
+}
+
+function formatAsset(xdrAsset: xdr.Asset): string {
+  try {
+    const asset = Asset.fromOperation(xdrAsset);
+    return asset.isNative()
+      ? "XLM"
+      : `${asset.getCode()}:${asset.getIssuer().slice(0, 8)}...`;
+  } catch {
+    return "unknown";
+  }
+}
+
+function formatAssetCode(xdrAsset: xdr.Asset): string {
+  try {
+    const asset = Asset.fromOperation(xdrAsset);
+    return asset.isNative() ? "XLM" : asset.getCode();
+  } catch {
+    return "unknown";
+  }
+}
+
+function formatChangeTrustAsset(line: xdr.ChangeTrustAsset): string {
+  switch (line.switch()) {
+    case xdr.AssetType.assetTypeNative():
+      return "XLM";
+    case xdr.AssetType.assetTypeCreditAlphanum4():
+      return line.alphaNum4().assetCode().toString("utf-8").replace(/\0/g, "");
+    case xdr.AssetType.assetTypeCreditAlphanum12():
+      return line.alphaNum12().assetCode().toString("utf-8").replace(/\0/g, "");
+    case xdr.AssetType.assetTypePoolShare():
+      return "LiquidityPoolShare";
+    default:
+      return "unknown";
+  }
 }
 
 function decodeScVal(val: xdr.ScVal): string {
@@ -72,30 +125,28 @@ function decodeScVal(val: xdr.ScVal): string {
         return val.i64().toString();
       case xdr.ScValType.scvU128(): {
         const parts = val.u128();
-        const hi = BigInt(parts.hi());
-        const lo = BigInt(parts.lo());
+        const hi = BigInt(parts.hi().toString());
+        const lo = BigInt(parts.lo().toString());
         return ((hi << BigInt(64)) + lo).toString();
       }
       case xdr.ScValType.scvI128(): {
         const parts = val.i128();
-        const hi = BigInt(parts.hi());
-        const lo = BigInt(parts.lo());
+        const hi = BigInt(parts.hi().toString());
+        const lo = BigInt(parts.lo().toString());
         return ((hi << BigInt(64)) + lo).toString();
       }
       case xdr.ScValType.scvBytes():
-        return val.bytes().toString("hex");
+        return Buffer.from(val.bytes()).toString("hex");
       case xdr.ScValType.scvString():
         return val.str().toString("utf-8");
       case xdr.ScValType.scvSymbol():
         return val.sym().toString("utf-8");
       case xdr.ScValType.scvAddress():
-        return formatAddress(val.address());
-      case xdr.ScValType.scvBytesN():
-        return val.bytesN().toString("hex");
+        return formatScAddress(val.address());
       case xdr.ScValType.scvTimepoint():
-        return String(val.timepoint());
+        return val.timepoint().toString();
       case xdr.ScValType.scvDuration():
-        return String(val.duration());
+        return val.duration().toString();
       default:
         return fallback.slice(0, 64) + (fallback.length > 64 ? "..." : "");
     }
@@ -104,76 +155,62 @@ function decodeScVal(val: xdr.ScVal): string {
   }
 }
 
-function decodeInvokeContractArgs(args: xdr.InvokeContractArgs): {
-  contract: string;
-  function: string;
-  args: { type: string; value: string }[];
-} {
-  const contract = formatAddress(args.contractAddress());
-  const fn = args.functionName().toString("utf-8");
-  const decodedArgs = args.args().map((arg) => ({
-    type: arg.switch().name ?? `ScVal(${arg.switch()})`,
-    value: decodeScVal(arg),
-  }));
-  return { contract, function: fn, args: decodedArgs };
-}
-
-function decodeInvokeHostFunctionArgs(args: xdr.InvokeHostFunctionArgs): {
-  hostFunctions: string[];
+function decodeInvokeHostFunctionOp(op: xdr.InvokeHostFunctionOp): {
+  hostFunctionSummary: string;
+  contractArgs?: DecodedContractArg[];
   auth: string[];
 } {
-  const fns = args.hostFunctions().map((fn) => {
-    if (fn.switch() === xdr.HostFunctionType.hostFunctionTypeInvokeContract()) {
-      const invoke = fn.invokeContract();
-      return `invoke(${formatAddress(invoke.contractAddress())}.${invoke.functionName().toString("utf-8")})`;
-    }
-    return fn.switch().name ?? "unknown";
+  const fn = op.hostFunction();
+  let hostFunctionSummary: string = fn.switch().name ?? "unknown";
+  let contractArgs: DecodedContractArg[] | undefined;
+
+  if (fn.switch() === xdr.HostFunctionType.hostFunctionTypeInvokeContract()) {
+    const invoke = fn.invokeContract();
+    const contractAddr = formatScAddress(invoke.contractAddress());
+    const fnName = invoke.functionName().toString("utf-8");
+    hostFunctionSummary = `invoke(${contractAddr}.${fnName})`;
+    contractArgs = invoke.args().map((arg) => ({
+      type: arg.switch().name ?? `ScVal(${arg.switch().value})`,
+      value: decodeScVal(arg),
+    }));
+  }
+
+  const auth = op.auth().map((entry) => {
+    const credType = entry.credentials().switch().name ?? "unknown";
+    return `auth(cred:${credType})`;
   });
-  const auth = args.auth().map((a) => {
-    return `auth(cred:${a.cred().switch().name})`;
-  });
-  return { hostFunctions: fns, auth };
+
+  return {
+    hostFunctionSummary,
+    ...(contractArgs ? { contractArgs } : {}),
+    auth,
+  };
 }
 
 function decodeOperation(op: xdr.Operation, index: number): DecodedOperation {
   const body = op.body();
   const opType = decodeOperationType(body.switch());
   const details: Record<string, string> = {};
-  let contractArgs: DecodedOperation["contractArgs"] = undefined;
-  let sorobanData: string | undefined = undefined;
+  let contractArgs: DecodedContractArg[] | undefined;
 
   switch (body.switch()) {
-    case xdr.OperationType.invokeContract(): {
-      const args = body.invokeContractArgs();
-      const decoded = decodeInvokeContractArgs(args);
-      details["contract"] = decoded.contract;
-      details["function"] = decoded.function;
-      contractArgs = decoded.args;
-      break;
-    }
     case xdr.OperationType.createAccount(): {
       const args = body.createAccountOp();
-      details["destination"] = args.destination().toString();
+      details["destination"] = StrKey.encodeEd25519PublicKey(args.destination().ed25519());
       details["starting_balance"] = args.startingBalance().toString();
       break;
     }
     case xdr.OperationType.payment(): {
       const args = body.paymentOp();
-      details["destination"] = formatAddress(args.destination());
-      details["asset"] = args.asset().isNative()
-        ? "XLM"
-        : `${args.asset().getCode()}:${args.asset().getIssuer().toString().slice(0, 8)}...`;
+      details["destination"] = formatMuxedAccount(args.destination());
+      details["asset"] = formatAsset(args.asset());
       details["amount"] = args.amount().toString();
       break;
     }
     case xdr.OperationType.manageSellOffer(): {
       const args = body.manageSellOfferOp();
-      details["selling"] = args.selling().isNative()
-        ? "XLM"
-        : args.selling().getCode();
-      details["buying"] = args.buying().isNative()
-        ? "XLM"
-        : args.buying().getCode();
+      details["selling"] = formatAssetCode(args.selling());
+      details["buying"] = formatAssetCode(args.buying());
       details["amount"] = args.amount().toString();
       details["price"] = `${args.price().n()}/${args.price().d()}`;
       details["offer_id"] = args.offerId().toString();
@@ -181,47 +218,47 @@ function decodeOperation(op: xdr.Operation, index: number): DecodedOperation {
     }
     case xdr.OperationType.manageBuyOffer(): {
       const args = body.manageBuyOfferOp();
-      details["selling"] = args.selling().isNative()
-        ? "XLM"
-        : args.selling().getCode();
-      details["buying"] = args.buying().isNative()
-        ? "XLM"
-        : args.buying().getCode();
-      details["amount"] = args.amount().toString();
+      details["selling"] = formatAssetCode(args.selling());
+      details["buying"] = formatAssetCode(args.buying());
+      details["amount"] = args.buyAmount().toString();
       details["price"] = `${args.price().n()}/${args.price().d()}`;
       details["offer_id"] = args.offerId().toString();
       break;
     }
     case xdr.OperationType.setOptions(): {
       const args = body.setOptionsOp();
-      if (args.homeDomain())
-        details["home_domain"] = args.homeDomain()!.toString("utf-8");
-      if (args.signer()) {
-        const signer = args.signer()!;
-        details["signer_type"] = signer.ed25519() ? "ed25519" : "preAuthTx";
+      const homeDomain = args.homeDomain();
+      if (homeDomain && homeDomain.length > 0) {
+        details["home_domain"] = Buffer.from(homeDomain).toString("utf-8");
       }
-      if (args.inflationDest())
-        details["inflation_dest"] = args.inflationDest()!.toString();
+      const signer = args.signer();
+      if (signer) {
+        details["signer_type"] = signer.key().switch().name ?? "unknown";
+      }
+      const inflationDest = args.inflationDest();
+      if (inflationDest) {
+        details["inflation_dest"] = StrKey.encodeEd25519PublicKey(inflationDest.ed25519());
+      }
       if (args.setFlags()) details["set_flags"] = String(args.setFlags());
       if (args.clearFlags()) details["clear_flags"] = String(args.clearFlags());
       break;
     }
     case xdr.OperationType.changeTrust(): {
       const args = body.changeTrustOp();
-      const asset = args.line();
-      details["asset"] = asset.isNative() ? "XLM" : asset.getCode();
+      details["asset"] = formatChangeTrustAsset(args.line());
       details["limit"] = args.limit().toString();
       break;
     }
     case xdr.OperationType.accountMerge(): {
-      details["destination"] = formatAddress(body.destination());
+      details["destination"] = formatMuxedAccount(body.destination());
       break;
     }
     case xdr.OperationType.manageData(): {
       const args = body.manageDataOp();
-      details["name"] = args.dataName().toString("utf-8");
-      if (args.dataValue()) {
-        details["value"] = args.dataValue()!.toString("hex");
+      details["name"] = Buffer.from(args.dataName()).toString("utf-8");
+      const dataValue = args.dataValue();
+      if (dataValue) {
+        details["value"] = Buffer.from(dataValue).toString("hex");
       } else {
         details["action"] = "remove";
       }
@@ -233,19 +270,14 @@ function decodeOperation(op: xdr.Operation, index: number): DecodedOperation {
     }
     case xdr.OperationType.invokeHostFunction(): {
       const args = body.invokeHostFunctionOp();
-      const decoded = decodeInvokeHostFunctionArgs(args);
-      details["functions"] = decoded.hostFunctions.join(", ");
-      if (decoded.auth.length) details["auth"] = decoded.auth.join(", ");
-      if (args.extendedSorobanContractData()) {
-        const data = args.extendedSorobanContractData()!;
-        details["contract"] = formatAddress(data.contract());
-        details["durability"] = data.durability().name ?? "temporary";
-        sorobanData = data.contractData().toXDR("base64");
-      }
+      const decoded = decodeInvokeHostFunctionOp(args);
+      details["functions"] = decoded.hostFunctionSummary;
+      if (decoded.auth.length > 0) details["auth"] = decoded.auth.join(", ");
+      contractArgs = decoded.contractArgs;
       break;
     }
     case xdr.OperationType.extendFootprintTtl(): {
-      details["extend_to"] = body.extendFootprintTtlOp().extendTo().toString();
+      details["extend_to"] = String(body.extendFootprintTtlOp().extendTo());
       break;
     }
     case xdr.OperationType.restoreFootprint(): {
@@ -257,7 +289,12 @@ function decodeOperation(op: xdr.Operation, index: number): DecodedOperation {
       break;
   }
 
-  return { type: opType, index, details, contractArgs, sorobanData };
+  return {
+    type: opType,
+    index,
+    details,
+    ...(contractArgs ? { contractArgs } : {}),
+  };
 }
 
 function TransactionHeader({
@@ -265,11 +302,13 @@ function TransactionHeader({
   operationCount,
   source,
   fee,
+  isSoroban,
 }: {
   envelope: xdr.TransactionEnvelope;
   operationCount: number;
   source: string;
   fee: string;
+  isSoroban: boolean;
 }) {
   const feeXlm = (Number(BigInt(fee)) / 10_000_000).toFixed(7);
 
@@ -316,9 +355,7 @@ function TransactionHeader({
             Network
           </span>
           <span className="font-mono text-xs text-white/80">
-            {envelope.switch().name?.includes("soroban")
-              ? "Soroban"
-              : "Classic"}
+            {isSoroban ? "Soroban" : "Classic"}
           </span>
         </div>
       </div>
@@ -360,24 +397,30 @@ export async function XdrStreamServer({
   }
 
   const envelopeType = envelope.switch();
-  let tx: xdr.Transaction;
+  let operations: xdr.Operation[];
+  let source: string;
+  let fee: string;
+  let isSoroban = false;
 
   if (envelopeType === xdr.EnvelopeType.envelopeTypeTxV0()) {
-    tx = envelope.v0().tx();
-  } else if (envelopeType === xdr.EnvelopeType.envelopeTypeTx()) {
-    tx = envelope.v1().tx();
-  } else if (
-    envelopeType === xdr.EnvelopeType.envelopeTypeSoroban() ||
-    envelopeType === xdr.EnvelopeType.envelopeTypeSorobanCreation()
-  ) {
-    tx = envelope.soroban()?.tx() ?? envelope.v1().tx();
+    const v0Tx = envelope.v0().tx();
+    operations = v0Tx.operations();
+    source = StrKey.encodeEd25519PublicKey(v0Tx.sourceAccountEd25519());
+    fee = String(v0Tx.fee());
+  } else if (envelopeType === xdr.EnvelopeType.envelopeTypeTxFeeBump()) {
+    const feeBumpTx = envelope.feeBump().tx();
+    const innerV1 = feeBumpTx.innerTx().v1().tx();
+    operations = innerV1.operations();
+    source = formatMuxedAccount(feeBumpTx.feeSource());
+    fee = feeBumpTx.fee().toString();
+    isSoroban = innerV1.ext().switch() === 1;
   } else {
-    tx = envelope.v1()?.tx() ?? envelope.v0()?.tx();
+    const v1Tx = envelope.v1().tx();
+    operations = v1Tx.operations();
+    source = formatMuxedAccount(v1Tx.sourceAccount());
+    fee = String(v1Tx.fee());
+    isSoroban = v1Tx.ext().switch() === 1;
   }
-
-  const operations = tx.operations();
-  const source = tx.sourceAccount().toString();
-  const fee = tx.fee().toString();
 
   return (
     <XdrEnvelopeErrorBoundary xdr={xdrBase64}>
@@ -388,6 +431,7 @@ export async function XdrStreamServer({
             operationCount={operations.length}
             source={source}
             fee={fee}
+            isSoroban={isSoroban}
           />
         </Suspense>
 

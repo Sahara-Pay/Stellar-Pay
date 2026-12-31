@@ -18,10 +18,10 @@ vi.stubGlobal("self", {
   performance: {
     now: () => 1000,
   },
-  requestAnimationFrame: (cb: FrameRequestCallback) => {
+  requestAnimationFrame: (_cb: FrameRequestCallback) => {
     return 1;
   },
-  cancelAnimationFrame: (id: number) => {},
+  cancelAnimationFrame: (_id: number) => {},
 });
 
 // Helper mock canvas context

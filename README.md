@@ -1,4 +1,4 @@
-# very-prince
+# Stellar-Pay
 
 **A Stellar-native multi-organization payout registry for open-source maintainers.**
 
@@ -11,7 +11,7 @@
 
 ## Overview
 
-**very-prince** is an on-chain payout registry built on the Stellar Soroban smart
+**Stellar-Pay** is an on-chain payout registry built on the Stellar Soroban smart
 contract platform. Organizations register on-chain, the community funds a public
 budget, and organization admins allocate payouts (optionally on a vesting schedule)
 to maintainers. Maintainers claim what has vested directly from the contract with
@@ -71,8 +71,8 @@ locally, and the signed transaction is broadcast directly to the Soroban RPC.
 
 ```bash
 # 1. Clone and install (postinstall runs `prisma generate` for the backend)
-git clone https://github.com/Sahara-Pay/Very-Prince.git
-cd Very-Prince
+git clone https://github.com/Sahara-Pay/Stellar-Pay.git
+cd Stellar-Pay
 npm install
 
 # 2. Configure the environment
@@ -160,7 +160,7 @@ database to `.sql.gz` and uploads it to S3. To run it every day at 02:00 UTC, ad
 your production crontab (`crontab -e`):
 
 ```cron
-0 2 * * * source /path/to/.env && /path/to/Very-Prince/scripts/backup.sh >> /var/log/very-prince-backup.log 2>&1
+0 2 * * * source /path/to/.env && /path/to/Stellar-Pay/scripts/backup.sh >> /var/log/stellar-pay-backup.log 2>&1
 ```
 
 `PGUSER`, `PGPASSWORD`, `PGDATABASE` and `BACKUP_S3_BUCKET` must be set, and the AWS
@@ -172,7 +172,7 @@ CLI must be configured with suitable IAM permissions. See also
 Backend and frontend images build for `linux/amd64` and `linux/arm64` with Buildx:
 
 ```bash
-docker buildx create --use --name very-prince-builder
+docker buildx create --use --name stellar-pay-builder
 docker run --privileged --rm tonistiigi/binfmt --install all
 docker buildx bake
 ```

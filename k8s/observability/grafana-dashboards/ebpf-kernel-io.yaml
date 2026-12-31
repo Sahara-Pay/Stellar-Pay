@@ -1,6 +1,6 @@
 ---
 # ─────────────────────────────────────────────────────────────────────────────
-# Grafana Dashboard ConfigMap – very-prince eBPF Kernel I/O Observability
+# Grafana Dashboard ConfigMap – stellar-pay eBPF Kernel I/O Observability
 #
 # Grafana's sidecar (grafana-sc-dashboard) watches ConfigMaps in all
 # namespaces that carry the label grafana_dashboard: "1" and auto-imports
@@ -11,15 +11,15 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: very-prince-ebpf-dashboard
+  name: stellar-pay-ebpf-dashboard
   namespace: monitoring
   labels:
     grafana_dashboard: "1"
-    grafana_folder: "very-prince"
-    app.kubernetes.io/name: very-prince-ebpf-dashboard
-    app.kubernetes.io/part-of: very-prince
+    grafana_folder: "stellar-pay"
+    app.kubernetes.io/name: stellar-pay-ebpf-dashboard
+    app.kubernetes.io/part-of: stellar-pay
 data:
-  very-prince-ebpf.json: |
+  stellar-pay-ebpf.json: |
     {
       "__inputs": [],
       "__requires": [
@@ -27,7 +27,7 @@ data:
         { "type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0" }
       ],
       "annotations": { "list": [] },
-      "description": "eBPF kernel-level network & disk I/O profiling for the very-prince backend container (Cilium Hubble + Pixie).",
+      "description": "eBPF kernel-level network & disk I/O profiling for the Stellar-Pay backend container (Cilium Hubble + Pixie).",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -318,7 +318,7 @@ data:
       ],
       "refresh": "30s",
       "schemaVersion": 38,
-      "tags": ["ebpf", "cilium", "pixie", "very-prince", "kernel"],
+      "tags": ["ebpf", "cilium", "pixie", "stellar-pay", "kernel"],
       "templating": {
         "list": [
           {
@@ -352,7 +352,7 @@ data:
       "time": { "from": "now-1h", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
-      "title": "very-prince – eBPF Kernel I/O Observability",
-      "uid": "very-prince-ebpf-kernel-io",
+      "title": "Stellar-Pay – eBPF Kernel I/O Observability",
+      "uid": "stellar-pay-ebpf-kernel-io",
       "version": 1
     }

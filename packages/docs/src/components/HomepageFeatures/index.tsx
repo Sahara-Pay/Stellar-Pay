@@ -11,32 +11,32 @@ type FeatureItem = {
 
 const FeatureList: FeatureItem[] = [
   {
-    title: 'Easy to Use',
+    title: 'On-Chain Escrow & Vesting',
     Svg: require('@site/static/img/undraw_docusaurus_mountain.svg').default,
     description: (
       <>
-        Docusaurus was designed from the ground up to be easily installed and
-        used to get your website up and running quickly.
+        Organizations fund transparent Soroban budgets and allocate time-locked
+        or multi-tranche vesting payouts directly to open-source maintainers.
       </>
     ),
   },
   {
-    title: 'Focus on What Matters',
+    title: 'Client-Side Wallet Security',
     Svg: require('@site/static/img/undraw_docusaurus_tree.svg').default,
     description: (
       <>
-        Docusaurus lets you focus on your docs, and we&apos;ll do the chores. Go
-        ahead and move your docs into the <code>docs</code> directory.
+        Private keys never touch backend servers. Transactions are constructed in
+        the browser, signed locally with Freighter, and submitted to Soroban RPC.
       </>
     ),
   },
   {
-    title: 'Powered by React',
+    title: 'Type-Safe Indexer & Webhooks',
     Svg: require('@site/static/img/undraw_docusaurus_react.svg').default,
     description: (
       <>
-        Extend or customize your website layout by reusing React. Docusaurus can
-        be extended while reusing the same header and footer.
+        High-throughput Fastify and tRPC APIs index on-chain events into
+        PostgreSQL and deliver HMAC-signed webhook notifications in real time.
       </>
     ),
   },

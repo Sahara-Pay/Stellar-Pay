@@ -13,15 +13,15 @@ pipeline {
         TF_VERSION            = '1.9.0'
         AWS_DEFAULT_REGION    = 'us-east-1'
         TERRAFORM_DIR         = 'terraform'
-        REGISTRY              = 'ghcr.io/bridgetthnkechi87-cloud'
-        BACKEND_IMAGE         = "${REGISTRY}/very-prince-backend"
-        FRONTEND_IMAGE        = "${REGISTRY}/very-prince-frontend"
+        REGISTRY              = 'ghcr.io/sahara-pay'
+        BACKEND_IMAGE         = "${REGISTRY}/stellar-pay-backend"
+        FRONTEND_IMAGE        = "${REGISTRY}/stellar-pay-frontend"
         // The Dockerfiles consume these verbatim in `turbo run build`.
         // `...` includes each deployable package's workspace dependencies.
         // Defaults are used when the changeset-detection step falls back to
         // a full build (e.g. first run, no merge base, infra-only changes).
-        BACKEND_TURBO_FILTER  = '--filter=@very-prince/backend...'
-        FRONTEND_TURBO_FILTER = '--filter=@very-prince/frontend...'
+        BACKEND_TURBO_FILTER  = '--filter=@stellar-pay/backend...'
+        FRONTEND_TURBO_FILTER = '--filter=@stellar-pay/frontend...'
         // Workspace package names whose Dockerfiles should be considered
         // deployable images. The changeset-detection step maps changed
         // package paths to this set so the pipeline only builds Docker
@@ -35,13 +35,13 @@ pipeline {
         // Registry cache refs shared across Jenkins agents. These are pushed
         // to the container registry so subsequent builds on any agent can
         // reuse the BuildKit layer cache.
-        BUILDKIT_CACHE_REF_BACKEND  = "${REGISTRY}/very-prince-backend:buildcache"
-        BUILDKIT_CACHE_REF_FRONTEND = "${REGISTRY}/very-prince-frontend:buildcache"
+        BUILDKIT_CACHE_REF_BACKEND  = "${REGISTRY}/stellar-pay-backend:buildcache"
+        BUILDKIT_CACHE_REF_FRONTEND = "${REGISTRY}/stellar-pay-frontend:buildcache"
         // ─── Terraform state backend ────────────────────────────────────
         // These values must match terraform/backend.tf. Override per
         // environment if a different bucket or lock table is used.
-        STATE_BUCKET_NAME     = 'very-prince-terraform-state'
-        DYNAMODB_LOCK_TABLE   = 'very-prince-terraform-locks'
+        STATE_BUCKET_NAME     = 'stellar-pay-terraform-state'
+        DYNAMODB_LOCK_TABLE   = 'stellar-pay-terraform-locks'
     }
 
     options {

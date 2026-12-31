@@ -52,7 +52,7 @@ test.describe('General UI and Navigation', () => {
     await page.goto('/');
 
     // Check for project title/logo
-    await expect(page.getByText('very-prince', { exact: true })).toBeVisible();
+    await expect(page.getByText('Stellar-Pay', { exact: true })).toBeVisible();
 
     // Check for Glassmorphism-style hero section content
     await expect(page.getByText('Built on Stellar Soroban')).toBeVisible();

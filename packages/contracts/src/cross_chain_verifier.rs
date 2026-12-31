@@ -29,7 +29,6 @@
 //! minimise branching to stay comfortably within the 30 M CPU instruction limit.
 //! A proof with ≤ 8 nodes typically uses < 10 M instructions.
 
-use crate::keccak::keccak256;
 use crate::mpt::{verify_proof, verify_exclusion_proof, MptError};
 use crate::rlp::{decode_exact, RlpItem, RlpError};
 
@@ -327,6 +326,7 @@ mod tests {
     use alloc::vec;
     use alloc::vec::Vec;
     use super::*;
+    use crate::keccak::keccak256;
     use crate::rlp::{EncodeBuf, encode_bytes_v2, encode_list_payload_v2};
 
     fn make_header(state_root: [u8; 32]) -> BlockHeader {
@@ -367,7 +367,7 @@ mod tests {
         let (root, leaf) = build_single_leaf_proof(key, value);
         let header = make_header(root);
         let result = verify_state_proof(&header, key, value, &[leaf.as_slice()]);
-        assert!(result.is_ok(), "{:?}", result);
+        assert!(result.is_ok(), "{result:?}");
         let vs = result.unwrap();
         assert_eq!(vs.chain_id, 1);
         assert_eq!(vs.block_number, 12_000_000);
@@ -462,7 +462,7 @@ mod tests {
         acc.balance[16..].copy_from_slice(&be);
         acc.balance_len = 16;
         let score = reputation_score_from_account(&acc);
-        assert!(score > 0 && score <= 10_000, "score={}", score);
+        assert!(score > 0 && score <= 10_000, "score={score}");
     }
 
     #[test]

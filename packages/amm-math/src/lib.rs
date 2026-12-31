@@ -13,8 +13,6 @@
 //! - **Gas-efficient**: Optimized bitwise algorithms minimize CPU instructions
 //! - **Mathematically proven**: Extensive property-based testing validates correctness
 
-use core::ops::{Add, Mul, Shr, Sub};
-
 /// Integer square root using Newton's method with bitwise optimizations
 ///
 /// This implementation uses a hybrid approach combining:
@@ -57,24 +55,20 @@ pub fn isqrt(n: u128) -> Option<u128> {
         return Some(1);
     }
 
-    // Find the highest set bit to get initial approximation
-    // This gives us a starting point close to √n
-    let mut x: u128 = 1u128 << ((n.leading_zeros() as u128) / 2);
+    // Find the bit-length to choose an initial overestimate >= sqrt(n)
+    // Using 2^floor((bit_length + 1) / 2) guarantees x >= floor(sqrt(n)) and x <= 2^64,
+    // ensuring x + n / x never overflows u128 (even at u128::MAX) and converges monotonically.
+    let bit_length = 128 - n.leading_zeros();
+    let mut x: u128 = 1u128 << bit_length.div_ceil(2);
     
     // Newton-Raphson iteration with overflow safety
     // x_{k+1} = (x_k + n/x_k) / 2
     loop {
         // Compute n/x_k safely
-        let quotient = match checked_div(n, x) {
-            Some(q) => q,
-            None => return None, // Division by zero should not happen with valid x
-        };
+        let quotient = n.checked_div(x)?;
         
         // Compute x_k + n/x_k safely
-        let sum = match x.checked_add(quotient) {
-            Some(s) => s,
-            None => return None, // Overflow in addition
-        };
+        let sum = x.checked_add(quotient)?;
         
         // Divide by 2 (right shift by 1)
         let next_x = sum >> 1;
@@ -82,10 +76,7 @@ pub fn isqrt(n: u128) -> Option<u128> {
         // Check for convergence: if next_x >= x, we've found the answer
         if next_x >= x {
             // Verify that x² ≤ n < (x+1)²
-            let x_squared = match x.checked_mul(x) {
-                Some(sq) => sq,
-                None => return None, // Overflow in multiplication
-            };
+            let x_squared = x.checked_mul(x)?;
             
             if x_squared > n {
                 // Overshot, try x-1
@@ -112,16 +103,6 @@ pub fn isqrt(n: u128) -> Option<u128> {
         }
         
         x = next_x;
-    }
-}
-
-/// Checked division that returns None on division by zero
-#[inline(always)]
-fn checked_div(a: u128, b: u128) -> Option<u128> {
-    if b == 0 {
-        None
-    } else {
-        Some(a / b)
     }
 }
 
@@ -182,7 +163,7 @@ pub fn isqrt_bitwise(n: u128) -> Option<u128> {
             remainder = remainder.wrapping_sub(test_value);
             result = (result << 1) | 1;
         } else {
-            result = result << 1;
+            result <<= 1;
         }
     }
     
@@ -227,7 +208,7 @@ pub fn isqrt_amm(k: u128) -> Option<u128> {
     // Optimized initial guess based on bit-length
     // For AMM calculations, values are often powers of 2 or close to them
     let bit_length = 128 - k.leading_zeros() as u128;
-    let mut x: u128 = 1u128 << ((bit_length + 1) / 2);
+    let mut x: u128 = 1u128 << bit_length.div_ceil(2);
     
     // Limit iterations for gas efficiency
     // AMM values typically converge in < 10 iterations
@@ -235,15 +216,8 @@ pub fn isqrt_amm(k: u128) -> Option<u128> {
         let x_prev = x;
         
         // Newton iteration: x = (x + k/x) / 2
-        let quotient = match checked_div(k, x) {
-            Some(q) => q,
-            None => return None,
-        };
-        
-        let sum = match x.checked_add(quotient) {
-            Some(s) => s,
-            None => return None,
-        };
+        let quotient = k.checked_div(x)?;
+        let sum = x.checked_add(quotient)?;
         
         x = sum >> 1;
         
@@ -319,19 +293,13 @@ pub fn compute_output_amount(
     }
     
     // numerator = reserve_out * input_amount
-    let numerator = match reserve_out.checked_mul(input_amount) {
-        Some(n) => n,
-        None => return None,
-    };
+    let numerator = reserve_out.checked_mul(input_amount)?;
     
     // denominator = reserve_in + input_amount
-    let denominator = match reserve_in.checked_add(input_amount) {
-        Some(d) => d,
-        None => return None,
-    };
+    let denominator = reserve_in.checked_add(input_amount)?;
     
     // output = numerator / denominator
-    checked_div(numerator, denominator)
+    numerator.checked_div(denominator)
 }
 
 /// Compute the required input amount for a desired output in constant product AMM
@@ -376,16 +344,13 @@ pub fn compute_input_amount(
     }
     
     // numerator = reserve_in * output_amount
-    let numerator = match reserve_in.checked_mul(output_amount) {
-        Some(n) => n,
-        None => return None,
-    };
+    let numerator = reserve_in.checked_mul(output_amount)?;
     
     // denominator = reserve_out - output_amount
     let denominator = reserve_out - output_amount; // Safe due to check above
     
     // input = numerator / denominator
-    checked_div(numerator, denominator)
+    numerator.checked_div(denominator)
 }
 
 #[cfg(test)]
@@ -413,9 +378,9 @@ mod tests {
     
     #[test]
     fn test_isqrt_large_values() {
-        assert_eq!(isqrt(u128::MAX), Some(340282366920938463463374607431768211455u128));
+        assert_eq!(isqrt(u128::MAX), Some(18446744073709551615u128));
         assert_eq!(isqrt(1_000_000_000_000), Some(1000000));
-        assert_eq!(isqrt(12345678901234567890), Some(1111111106));
+        assert_eq!(isqrt(12345678901234567890), Some(3513641828));
     }
     
     #[test]

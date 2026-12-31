@@ -18,14 +18,14 @@
     "stellar_network": "Red Stellar"
   },
   "home": {
-    "title": "very-prince — Registro de Pagos Stellar",
+    "title": "Stellar-Pay — Registro de Pagos Stellar",
     "description": "Un registro de pagos descentralizado para mantenedores de código abierto, construido en Stellar Soroban. Conecta tu billetera Freighter para ver y reclamar tus pagos.",
     "hero_title": "Registro de Pagos",
     "hero_subtitle": "Código Abierto",
     "hero_description": "Un sistema transparente y en cadena para pagos de mantenimiento de múltiples organizaciones. Las organizaciones se registran, asignan y los mantenedores autocustodian sus contribuciones, todo en Stellar.",
     "open_dashboard": "Abrir Panel →",
     "badge_text": "Construido en Stellar Soroban",
-    "footer_text": "very-prince es código abierto — Licencia MIT"
+    "footer_text": "Stellar-Pay es código abierto — Licencia MIT"
   },
   "features": {
     "on_chain": {

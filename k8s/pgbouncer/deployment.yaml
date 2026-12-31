@@ -7,23 +7,23 @@
 # to PostgreSQL, capping total backend connections to pool_size.
 #
 # Connection flow:
-#   app  →  pgbouncer:5432  →  very-prince-pg-rw:5432  (writes)
-#   app  →  pgbouncer:5432  →  very-prince-pg-ro:5432  (reads, optional)
+#   app  →  pgbouncer:5432  →  stellar-pay-pg-rw:5432  (writes)
+#   app  →  pgbouncer:5432  →  stellar-pay-pg-ro:5432  (reads, optional)
 # ============================================================
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: pgbouncer-config
-  namespace: very-prince
+  namespace: stellar-pay
   labels:
     app.kubernetes.io/name: pgbouncer
     app.kubernetes.io/component: pgbouncer
-    app.kubernetes.io/part-of: very-prince
+    app.kubernetes.io/part-of: stellar-pay
 data:
   pgbouncer.ini: |
     [databases]
-    ; Route "very_prince" → CloudNativePG primary (read-write) service
-    very_prince = host=very-prince-pg-rw port=5432 dbname=very_prince
+    ; Route "stellar_pay" → CloudNativePG primary (read-write) service
+    stellar_pay = host=stellar-pay-pg-rw port=5432 dbname=stellar_pay
 
     [pgbouncer]
     ; ── Networking ──────────────────────────────────────────────────────
@@ -72,11 +72,11 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: pgbouncer
-  namespace: very-prince
+  namespace: stellar-pay
   labels:
     app.kubernetes.io/name: pgbouncer
     app.kubernetes.io/component: pgbouncer
-    app.kubernetes.io/part-of: very-prince
+    app.kubernetes.io/part-of: stellar-pay
 spec:
   replicas: 2                       # HA: 2 PgBouncer pods behind a ClusterIP
   selector:
@@ -92,7 +92,7 @@ spec:
       labels:
         app.kubernetes.io/name: pgbouncer
         app.kubernetes.io/component: pgbouncer
-        app.kubernetes.io/part-of: very-prince
+        app.kubernetes.io/part-of: stellar-pay
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9127"
@@ -188,11 +188,11 @@ apiVersion: v1
 kind: Service
 metadata:
   name: pgbouncer
-  namespace: very-prince
+  namespace: stellar-pay
   labels:
     app.kubernetes.io/name: pgbouncer
     app.kubernetes.io/component: pgbouncer
-    app.kubernetes.io/part-of: very-prince
+    app.kubernetes.io/part-of: stellar-pay
 spec:
   selector:
     app.kubernetes.io/name: pgbouncer
@@ -209,10 +209,10 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: pgbouncer-pdb
-  namespace: very-prince
+  namespace: stellar-pay
   labels:
     app.kubernetes.io/component: pgbouncer
-    app.kubernetes.io/part-of: very-prince
+    app.kubernetes.io/part-of: stellar-pay
 spec:
   minAvailable: 1
   selector:

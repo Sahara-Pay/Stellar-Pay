@@ -259,8 +259,8 @@ mod tests {
 
         // 100 tranches at t = 100, 200, …, 10_000; each worth 10.
         let mut pairs = [(0u64, 0i128); 100];
-        for i in 0..100usize {
-            pairs[i] = (((i as u64) + 1) * 100, 10);
+        for (i, slot) in pairs.iter_mut().enumerate() {
+            *slot = (((i as u64) + 1) * 100, 10);
         }
         let tranches = build_tranches(&env, &pairs);
 
@@ -278,8 +278,7 @@ mod tests {
 
             assert_eq!(
                 binary_result, linear_result,
-                "mismatch at now={}: binary={} linear={}",
-                now, binary_result, linear_result
+                "mismatch at now={now}: binary={binary_result} linear={linear_result}"
             );
         }
     }

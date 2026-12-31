@@ -1,6 +1,6 @@
-# Very-Prince – Kubernetes Infrastructure
+# Stellar-Pay – Kubernetes Infrastructure
 
-High-availability PostgreSQL deployment for the Very-Prince backend indexer, powered by **CloudNativePG** and **PgBouncer**, with automated WAL archiving to self-hosted **MinIO**.
+High-availability PostgreSQL deployment for the Stellar-Pay backend indexer, powered by **CloudNativePG** and **PgBouncer**, with automated WAL archiving to self-hosted **MinIO**.
 
 ---
 
@@ -8,7 +8,7 @@ High-availability PostgreSQL deployment for the Very-Prince backend indexer, pow
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  Kubernetes Namespace: very-prince                              │
+│  Kubernetes Namespace: stellar-pay                              │
 │                                                                 │
 │   ┌──────────┐     ┌─────────────────────────────────────┐     │
 │   │ Backend  │────▶│  PgBouncer  (ClusterIP :5432)       │     │
@@ -28,7 +28,7 @@ High-availability PostgreSQL deployment for the Very-Prince backend indexer, pow
 │          │ WAL archive (barman-cloud / gzip)                    │
 │          ▼                                                      │
 │   ┌──────────────┐                                             │
-│   │  MinIO       │  s3://very-prince-wal/                      │
+│   │  MinIO       │  s3://stellar-pay-wal/                      │
 │   │  (S3-compat) │  50 Gi PVC · 35-day lifecycle               │
 │   └──────────────┘                                             │
 └─────────────────────────────────────────────────────────────────┘
@@ -92,27 +92,27 @@ Before applying, replace all `CHANGE_ME_*` placeholder values with real secrets.
 
 ```bash
 # Edit and set real passwords
-kubectl create namespace very-prince --dry-run=client -o yaml | kubectl apply -f -
+kubectl create namespace stellar-pay --dry-run=client -o yaml | kubectl apply -f -
 
-kubectl create secret generic very-prince-pg-app-secret \
-  --namespace very-prince \
-  --from-literal=username=very_prince_app \
+kubectl create secret generic stellar-pay-pg-app-secret \
+  --namespace stellar-pay \
+  --from-literal=username=stellar_pay_app \
   --from-literal=password='<strong-app-password>'
 
-kubectl create secret generic very-prince-pg-superuser-secret \
-  --namespace very-prince \
+kubectl create secret generic stellar-pay-pg-superuser-secret \
+  --namespace stellar-pay \
   --from-literal=username=postgres \
   --from-literal=password='<strong-superuser-password>'
 
 kubectl create secret generic minio-s3-secret \
-  --namespace very-prince \
+  --namespace stellar-pay \
   --from-literal=ACCESS_KEY_ID=minioadmin \
   --from-literal=SECRET_ACCESS_KEY='<strong-minio-password>'
 
 # Build userlist.txt for PgBouncer
 kubectl create secret generic pgbouncer-userlist-secret \
-  --namespace very-prince \
-  --from-literal=userlist.txt='"very_prince_app" "<strong-app-password>"'
+  --namespace stellar-pay \
+  --from-literal=userlist.txt='"stellar_pay_app" "<strong-app-password>"'
 ```
 
 ### 3 – Deploy Everything
@@ -124,9 +124,9 @@ kubectl apply -k k8s/
 Watch the cluster come up:
 
 ```bash
-kubectl get cluster -n very-prince -w
+kubectl get cluster -n stellar-pay -w
 # NAME              AGE   INSTANCES   READY   STATUS                 PRIMARY
-# very-prince-pg    30s   3           3       Cluster in healthy state   very-prince-pg-1
+# stellar-pay-pg    30s   3           3       Cluster in healthy state   stellar-pay-pg-1
 ```
 
 ---
@@ -136,28 +136,28 @@ kubectl get cluster -n very-prince -w
 ### Check cluster health
 
 ```bash
-kubectl get cluster very-prince-pg -n very-prince -o wide
-kubectl describe cluster very-prince-pg -n very-prince
+kubectl get cluster stellar-pay-pg -n stellar-pay -o wide
+kubectl describe cluster stellar-pay-pg -n stellar-pay
 ```
 
 ### Connect to the primary (read-write)
 
 ```bash
-kubectl exec -n very-prince -it very-prince-pg-1 -- \
-  psql -U postgres -d very_prince
+kubectl exec -n stellar-pay -it stellar-pay-pg-1 -- \
+  psql -U postgres -d stellar_pay
 ```
 
 ### Verify streaming replication
 
 ```bash
-kubectl exec -n very-prince very-prince-pg-1 -- \
+kubectl exec -n stellar-pay stellar-pay-pg-1 -- \
   psql -U postgres -c "SELECT application_name, state, sync_state FROM pg_stat_replication;"
 ```
 
 ### Check WAL archiving is active
 
 ```bash
-kubectl exec -n very-prince very-prince-pg-1 -- \
+kubectl exec -n stellar-pay stellar-pay-pg-1 -- \
   psql -U postgres -c "SELECT archived_count, failed_count FROM pg_stat_archiver;"
 ```
 
@@ -165,7 +165,7 @@ kubectl exec -n very-prince very-prince-pg-1 -- \
 
 ```bash
 # Port-forward the admin port
-kubectl port-forward -n very-prince svc/pgbouncer 6432:6432 &
+kubectl port-forward -n stellar-pay svc/pgbouncer 6432:6432 &
 psql -h 127.0.0.1 -p 6432 -U pgbouncer_stats pgbouncer -c "SHOW POOLS;"
 ```
 
@@ -179,15 +179,15 @@ Test by deleting the primary pod:
 
 ```bash
 # Get the current primary
-PRIMARY=$(kubectl get cluster very-prince-pg -n very-prince \
+PRIMARY=$(kubectl get cluster stellar-pay-pg -n stellar-pay \
   -o jsonpath='{.status.currentPrimary}')
 echo "Current primary: $PRIMARY"
 
 # Delete it and measure failover time
-time kubectl delete pod "$PRIMARY" -n very-prince
+time kubectl delete pod "$PRIMARY" -n stellar-pay
 
 # Watch a new primary be elected
-kubectl get cluster very-prince-pg -n very-prince -w
+kubectl get cluster stellar-pay-pg -n stellar-pay -w
 ```
 
 CloudNativePG uses Raft-based leader election; failover typically completes in **3–8 seconds**.
@@ -198,18 +198,18 @@ Use the existing load-test script in the repo:
 
 ```bash
 # Port-forward PgBouncer
-kubectl port-forward -n very-prince svc/pgbouncer 5432:5432 &
+kubectl port-forward -n stellar-pay svc/pgbouncer 5432:5432 &
 
 # Run the load test (packages/backend/load-test.js)
 cd packages/backend
-DATABASE_URL="postgresql://very_prince_app:<password>@localhost:5432/very_prince" \
+DATABASE_URL="postgresql://stellar_pay_app:<password>@localhost:5432/stellar_pay" \
   node load-test.js
 ```
 
 Monitor pool saturation in real time:
 
 ```bash
-kubectl port-forward -n very-prince svc/pgbouncer 6432:6432 &
+kubectl port-forward -n stellar-pay svc/pgbouncer 6432:6432 &
 watch -n 2 'psql -h 127.0.0.1 -p 6432 -U pgbouncer_stats pgbouncer -c "SHOW POOLS;"'
 ```
 
@@ -234,12 +234,12 @@ Update `DATABASE_URL` in the backend to route through PgBouncer:
 
 ```
 # .env (production)
-DATABASE_URL=postgresql://very_prince_app:<password>@pgbouncer.very-prince.svc.cluster.local:5432/very_prince
+DATABASE_URL=postgresql://stellar_pay_app:<password>@pgbouncer.stellar-pay.svc.cluster.local:5432/stellar_pay
 ```
 
 > **Note**: PgBouncer in transaction mode is incompatible with prepared statements. If Prisma uses prepared statements, add `?pgbouncer=true&statement_cache_size=0` to the connection string:
 > ```
-> DATABASE_URL=postgresql://very_prince_app:<password>@pgbouncer.very-prince.svc.cluster.local:5432/very_prince?pgbouncer=true&statement_cache_size=0
+> DATABASE_URL=postgresql://stellar_pay_app:<password>@pgbouncer.stellar-pay.svc.cluster.local:5432/stellar_pay?pgbouncer=true&statement_cache_size=0
 > ```
 
 ---
@@ -249,24 +249,24 @@ DATABASE_URL=postgresql://very_prince_app:<password>@pgbouncer.very-prince.svc.c
 ### On-demand base backup
 
 ```bash
-kubectl cnpg backup very-prince-pg -n very-prince
+kubectl cnpg backup stellar-pay-pg -n stellar-pay
 # or without the plugin:
 kubectl apply -f - <<EOF
 apiVersion: postgresql.cnpg.io/v1
 kind: Backup
 metadata:
   name: manual-backup-$(date +%s)
-  namespace: very-prince
+  namespace: stellar-pay
 spec:
   cluster:
-    name: very-prince-pg
+    name: stellar-pay-pg
 EOF
 ```
 
 ### List available backups
 
 ```bash
-kubectl get backup -n very-prince
+kubectl get backup -n stellar-pay
 ```
 
 ### Point-in-time recovery
@@ -301,30 +301,30 @@ Import the [CloudNativePG Grafana dashboard](https://grafana.com/grafana/dashboa
 
 **Cluster stuck in `Setting up primary` state**
 ```bash
-kubectl logs -n very-prince very-prince-pg-1 -c postgres
-kubectl describe pod very-prince-pg-1 -n very-prince
+kubectl logs -n stellar-pay stellar-pay-pg-1 -c postgres
+kubectl describe pod stellar-pay-pg-1 -n stellar-pay
 ```
 
 **WAL archiving failures (failed_count > 0)**
 ```bash
 # Check barman-cloud logs inside the postgres container
-kubectl exec -n very-prince very-prince-pg-1 -- \
+kubectl exec -n stellar-pay stellar-pay-pg-1 -- \
   cat /var/log/postgresql/postgresql.log | grep -i archive
 # Verify MinIO is reachable
-kubectl exec -n very-prince very-prince-pg-1 -- \
-  curl -s http://minio.very-prince.svc.cluster.local:9000/minio/health/live
+kubectl exec -n stellar-pay stellar-pay-pg-1 -- \
+  curl -s http://minio.stellar-pay.svc.cluster.local:9000/minio/health/live
 ```
 
 **PgBouncer connection refused**
 ```bash
-kubectl logs -n very-prince deployment/pgbouncer -c pgbouncer
-kubectl get endpoints pgbouncer -n very-prince
+kubectl logs -n stellar-pay deployment/pgbouncer -c pgbouncer
+kubectl get endpoints pgbouncer -n stellar-pay
 ```
 
 **PITR restore stuck**
 ```bash
-kubectl describe cluster very-prince-pg-restore -n very-prince
-kubectl logs -n very-prince very-prince-pg-restore-1 -c postgres | tail -50
+kubectl describe cluster stellar-pay-pg-restore -n stellar-pay
+kubectl logs -n stellar-pay stellar-pay-pg-restore-1 -c postgres | tail -50
 ```
 
 ---

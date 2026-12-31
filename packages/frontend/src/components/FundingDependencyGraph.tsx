@@ -29,7 +29,6 @@ export function FundingDependencyGraph({
   const [nodeCount, setNodeCount] = useState<number>(initialNodeCount);
   const [edgeCount, setEdgeCount] = useState<number>(initialEdgeCount);
   const [isOffscreenSupported, setIsOffscreenSupported] = useState<boolean>(true);
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
   // Initialize Worker & OffscreenCanvas
   useEffect(() => {
@@ -89,8 +88,6 @@ export function FundingDependencyGraph({
       } else if (msg.type === "STATS") {
         const statsMsg = msg as OutboundStats;
         setFps(statsMsg.fps);
-      } else if (msg.type === "INIT_ACK") {
-        setIsInitialized(true);
       }
     };
 
@@ -134,7 +131,6 @@ export function FundingDependencyGraph({
         workerRef.current.terminate();
         workerRef.current = null;
       }
-      setIsInitialized(false);
     };
   }, [initialNodeCount, initialEdgeCount, customData, onNodeHover]);
 

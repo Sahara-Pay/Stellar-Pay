@@ -1,17 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const { mockAxiosPost, mockLogger } = vi.hoisted(() => ({
-  mockAxiosPost: vi.fn(),
+const { mockLogger } = vi.hoisted(() => ({
   mockLogger: {
     warn: vi.fn(),
     error: vi.fn(),
     info: vi.fn(),
     debug: vi.fn(),
   },
-}));
-
-vi.mock("axios", () => ({
-  default: { post: mockAxiosPost },
 }));
 
 vi.mock("../utils/logger.js", () => ({
@@ -23,6 +18,7 @@ import { IpfsService } from "./ipfsService.js";
 describe("IpfsService", () => {
   const originalApiKey = process.env["PINATA_API_KEY"];
   const originalSecretKey = process.env["PINATA_SECRET_API_KEY"];
+  const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -33,10 +29,15 @@ describe("IpfsService", () => {
   afterEach(() => {
     process.env["PINATA_API_KEY"] = originalApiKey;
     process.env["PINATA_SECRET_API_KEY"] = originalSecretKey;
+    globalThis.fetch = originalFetch;
   });
 
   it("logs the org name and resulting CID on a successful upload, without logging the description or logo", async () => {
-    mockAxiosPost.mockResolvedValueOnce({ data: { IpfsHash: "QmTestCid123" } });
+    globalThis.fetch = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ IpfsHash: "QmTestCid123" }),
+    } as unknown as Response);
     const ipfsService = new IpfsService();
 
     const cid = await ipfsService.uploadOrgMetadata("Stellar Dev Fund", "secret description", "base64logo==");
@@ -47,14 +48,15 @@ describe("IpfsService", () => {
       "Uploaded organization metadata to IPFS"
     );
 
-    const loggedPayload = JSON.stringify(mockLogger.info.mock.calls[0][0]);
+    const firstCall = mockLogger.info.mock.calls[0];
+    const loggedPayload = JSON.stringify(firstCall?.[0]);
     expect(loggedPayload).not.toContain("secret description");
     expect(loggedPayload).not.toContain("base64logo==");
   });
 
   it("logs a structured error with the org name (not the logo payload) and rethrows on upload failure", async () => {
     const uploadError = new Error("Pinata request failed");
-    mockAxiosPost.mockRejectedValueOnce(uploadError);
+    globalThis.fetch = vi.fn().mockRejectedValueOnce(uploadError);
     const ipfsService = new IpfsService();
 
     await expect(
@@ -66,7 +68,8 @@ describe("IpfsService", () => {
       "Failed to upload organization metadata to IPFS"
     );
 
-    const loggedPayload = JSON.stringify(mockLogger.error.mock.calls[0][0]);
+    const firstErrorCall = mockLogger.error.mock.calls[0];
+    const loggedPayload = JSON.stringify(firstErrorCall?.[0]);
     expect(loggedPayload).not.toContain("base64logo==");
   });
 });

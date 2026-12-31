@@ -6,6 +6,10 @@
 //! - Freezes conversions when price moves more than 15% within a 10-ledger window.
 //! - TWAP over multi-ledger history for XLM ↔ stable conversion fairness.
 
+// Soroban's `#[contractimpl]` macro generates sibling Client/Args wrappers for
+// `initialize_asset` (9 public ABI parameters).
+#![allow(clippy::too_many_arguments)]
+
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Symbol,
 };
@@ -235,11 +239,9 @@ impl TwapOracle {
                 &env,
                 &asset,
                 &state,
-                config.capacity,
+                &config,
                 current_ledger,
                 price,
-                config.flash_deviation_bps,
-                config.flash_ledger_window,
             ) {
                 Self::trip(&env, &asset);
                 panic_with_error!(env, TwapError::FlashVolatility);
@@ -480,27 +482,25 @@ impl TwapOracle {
         diff.saturating_mul(10_000) / old_price
     }
 
-    /// Returns true when `price` diverges more than `flash_deviation_bps` from any
-    /// observation recorded inside the last `flash_ledger_window` ledgers.
+    /// Returns true when `price` diverges more than `config.flash_deviation_bps` from any
+    /// observation recorded inside the last `config.flash_ledger_window` ledgers.
     fn flash_volatility_triggered(
         env: &Env,
         asset: &Symbol,
         state: &RingBufferState,
-        capacity: u32,
+        config: &OracleConfig,
         current_ledger: u32,
         price: i128,
-        flash_deviation_bps: u32,
-        flash_ledger_window: u32,
     ) -> bool {
-        if flash_deviation_bps == 0 || state.count == 0 {
+        if config.flash_deviation_bps == 0 || state.count == 0 {
             return false;
         }
 
-        let newest_idx = Self::newest_index(state, capacity);
-        let window_start = current_ledger.saturating_sub(flash_ledger_window);
+        let newest_idx = Self::newest_index(state, config.capacity);
+        let window_start = current_ledger.saturating_sub(config.flash_ledger_window);
 
         for i in 0..state.count {
-            let idx = (newest_idx + capacity - i) % capacity;
+            let idx = (newest_idx + config.capacity - i) % config.capacity;
             let obs = Self::load_observation(env, asset, idx);
 
             // Observations older than the ledger window are ignored.
@@ -508,7 +508,7 @@ impl TwapOracle {
                 break;
             }
 
-            if Self::deviation_bps(price, obs.price) > flash_deviation_bps as i128 {
+            if Self::deviation_bps(price, obs.price) > config.flash_deviation_bps as i128 {
                 return true;
             }
         }

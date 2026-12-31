@@ -1,6 +1,6 @@
 ﻿/**
  * @file error.tsx
- * @description Next.js error boundary for the Very-prince application.
+ * @description Next.js error boundary for the Stellar-Pay application.
  *
  * This error boundary catches runtime errors in the app directory and displays
  * a user-friendly fallback UI instead of a blank white screen. It includes:
@@ -14,7 +14,7 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
-import { PrinceErrorMessage } from "@very-prince/types";
+import { PrinceErrorMessage } from "@stellar-pay/types";
 
 // ── Error Types ──────────────────────────────────────────────────────────────
 
@@ -198,7 +198,7 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
           <p className="text-white/60 text-sm">
             If this problem persists, please{' '}
             <a
-              href="https://github.com/Zakky-Fat/Very-prince/issues"
+              href="https://github.com/Sahara-Pay/Stellar-Pay/issues"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white/80 hover:text-white underline"

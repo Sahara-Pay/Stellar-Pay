@@ -1,4 +1,4 @@
-﻿# Load Testing Results - Very Prince Backend
+﻿# Load Testing Results - Stellar-Pay Backend
 
 ## Test Configuration
 - **Tool**: k6
@@ -180,6 +180,6 @@ const performanceMetrics = {
 ## Contact Information
 
 For questions about load testing:
-- Repository: https://github.com/olaleyeolajide81-sketch/Very-prince
+- Repository: https://github.com/Sahara-Pay/Stellar-Pay
 - Load Test Script: packages/backend/load-test.js
 - Results Documentation: This file

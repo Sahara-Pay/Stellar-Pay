@@ -8,7 +8,7 @@ describe('xdrWorkerManager - Transaction Builder & Sorter', () => {
   const sourceAccount = keypair.publicKey();
   const sequenceNumber = '100';
   const networkPassphrase = Networks.TESTNET;
-  const contractId = StrKey.encodeContract(new Uint8Array(32));
+  const contractId = StrKey.encodeContract(Buffer.alloc(32));
 
   it('should successfully sort and build a transaction with multiple operations', async () => {
     const intents: OperationIntent[] = [

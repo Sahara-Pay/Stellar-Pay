@@ -1,6 +1,6 @@
 #[cfg(test)]
-mod list_tests {
-    use crate::{PayoutRegistry, PayoutRegistryClient, linked_list::ListNode};
+mod tests {
+    use crate::{PayoutRegistry, PayoutRegistryClient};
     use soroban_sdk::{testutils::Address as _, Address, Env, Symbol, Vec};
 
     fn setup() -> (Env, PayoutRegistryClient<'static>) {

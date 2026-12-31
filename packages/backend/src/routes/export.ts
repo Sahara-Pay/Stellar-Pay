@@ -16,7 +16,7 @@ import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import csv from "fast-csv";
 import { prismaRead } from "../services/db.js";
-import type { ExportRecord } from "@very-prince/types";
+import type { ExportRecord } from "@stellar-pay/types";
 import { streamAsyncEnvelope, cursorIterable } from "../utils/streamingJson.js";
 
 const ExportQuerySchema = z.object({

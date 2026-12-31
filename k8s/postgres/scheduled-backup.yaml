@@ -5,15 +5,15 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: very-prince-pg-daily-backup
-  namespace: very-prince
+  name: stellar-pay-pg-daily-backup
+  namespace: stellar-pay
   labels:
     app.kubernetes.io/component: database
-    app.kubernetes.io/part-of: very-prince
+    app.kubernetes.io/part-of: stellar-pay
 spec:
   schedule: "0 2 * * *"        # daily at 02:00 UTC (same as existing cron)
   cluster:
-    name: very-prince-pg
+    name: stellar-pay-pg
   backupOwnerReference: self    # GC backups when ScheduledBackup is deleted
   immediate: false              # do NOT run immediately on creation
   suspend: false

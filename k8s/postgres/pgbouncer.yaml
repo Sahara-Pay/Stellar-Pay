@@ -1,11 +1,11 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Pooler
 metadata:
-  name: very-prince-pgbouncer
+  name: stellar-pay-pgbouncer
   namespace: data
 spec:
   cluster:
-    name: very-prince-pg
+    name: stellar-pay-pg
   instances: 2
   type: rw
   pgbouncer:

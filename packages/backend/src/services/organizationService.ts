@@ -1,7 +1,7 @@
 import { organizationRepository } from "../repositories/OrganizationRepository.js";
 import { stellarService } from "../services/stellarService.js";
 import { redis } from "../services/cache.js";
-import type { PaginatedOrgsResponse, CursorPaginatedOrgsResponse } from "@very-prince/types";
+import type { PaginatedOrgsResponse, CursorPaginatedOrgsResponse } from "@stellar-pay/types";
 import { ipfsService } from "./ipfsService.js";
 import { sanitizeText } from "../utils/sanitize.js";
 import { logger } from "../utils/logger.js";

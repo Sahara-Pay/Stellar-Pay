@@ -148,7 +148,7 @@ pub fn keccak256_concat(a: &[u8], b: &[u8]) -> [u8; 32] {
 ///
 /// 24 rounds of θ, ρ, π, χ, ι.
 fn keccak_f1600(a: &mut [u64; 25]) {
-    for round in 0..24 {
+    for &rc in &RC {
         // ── θ (theta) ─────────────────────────────────────────────────────
         let mut c = [0u64; 5];
         for x in 0..5 {
@@ -184,7 +184,7 @@ fn keccak_f1600(a: &mut [u64; 25]) {
         }
 
         // ── ι (iota) ──────────────────────────────────────────────────────
-        a[0] ^= RC[round];
+        a[0] ^= rc;
     }
 }
 
@@ -230,12 +230,6 @@ fn squeeze(state: &[u64; 25]) -> [u8; 32] {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Known Keccak-256 test vectors.
-    struct TestVector {
-        input: &'static [u8],
-        expected: [u8; 32],
-    }
 
     fn hex(s: &str) -> [u8; 32] {
         let mut out = [0u8; 32];

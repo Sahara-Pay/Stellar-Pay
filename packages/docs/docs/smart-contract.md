@@ -6,7 +6,7 @@ sidebar_label: Smart Contract API
 
 # Smart Contract API Reference
 
-The core logic of the **Very-Prince** payout infrastructure is implemented as a Soroban smart contract in Rust. The contract manages organization registration, public budgets, maintainer enrollment, and payout allocations with native Soroban authorization and protocol pause features.
+The core logic of the **Stellar-Pay** payout infrastructure is implemented as a Soroban smart contract in Rust. The contract manages organization registration, public budgets, maintainer enrollment, and payout allocations with native Soroban authorization and protocol pause features.
 
 ---
 

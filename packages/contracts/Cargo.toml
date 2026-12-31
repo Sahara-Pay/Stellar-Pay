@@ -1,5 +1,5 @@
 [package]
-name = "very-prince-contracts"
+name = "stellar-pay-contracts"
 version = "0.1.0"
 edition = "2021"
 description = "PayoutRegistry — multi-organization maintenance payout smart contract on Stellar Soroban."

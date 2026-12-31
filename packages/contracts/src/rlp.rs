@@ -136,7 +136,7 @@ impl<'a> RlpList<'a> {
     pub fn items(&self) -> Result<RlpChildVec<'a>, RlpError> {
         let mut out = RlpChildVec::new();
         for item in self.iter() {
-            out.push(item?).map_err(|_| RlpError::DepthLimitExceeded)?;
+            out.push(item?)?;
         }
         Ok(out)
     }
@@ -190,10 +190,10 @@ impl<'a> RlpChildVec<'a> {
         }
     }
 
-    /// Push an item; returns `Err(())` if capacity is exceeded.
-    pub fn push(&mut self, item: RlpItem<'a>) -> Result<(), ()> {
+    /// Push an item; returns `Err(RlpError::DepthLimitExceeded)` if capacity is exceeded.
+    pub fn push(&mut self, item: RlpItem<'a>) -> Result<(), RlpError> {
         if self.len >= 64 {
-            return Err(());
+            return Err(RlpError::DepthLimitExceeded);
         }
         self.items[self.len] = Some(item);
         self.len += 1;
@@ -424,12 +424,7 @@ pub fn encode_list_payload(payload: &[u8], out: &mut EncodeBuf) -> Result<(), Rl
 
 /// Convert a `usize` to its minimal big-endian representation (no leading zeroes).
 fn usize_to_be_bytes(val: usize) -> [u8; 8] {
-    // We return the meaningful bytes packed at the front of this array;
-    // the caller reads `[0..len]` where len is the number of significant bytes.
-    // For simplicity we use a fixed array and return it; the prefix byte
-    // encodes the true length.
-    let be = val.to_be_bytes();
-    be // caller strips leading zeroes via the prefix calculation
+    val.to_be_bytes()
 }
 
 // Actually the encode functions need true minimal BE, so fix this:

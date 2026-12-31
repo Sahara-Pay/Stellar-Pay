@@ -18,14 +18,14 @@
     "stellar_network": "ステラーネットワーク"
   },
   "home": {
-    "title": "very-prince — Stellar支払いレジストリ",
+    "title": "Stellar-Pay — Stellar支払いレジストリ",
     "description": "Stellar Soroban上に構築された、オープンソースメンテナー向けの分散型支払いレジストリ。Freighterウォレットを接続して支払いを表示・請求してください。",
     "hero_title": "オープンソース",
     "hero_subtitle": "支払いレジストリ",
     "hero_description": "複数組織のメンテナンス支払いのための透明なオンチェーンシステム。組織は登録・配分し、メンテナーは自身の貢献を自己保管 — すべてStellar上で。",
     "open_dashboard": "ダッシュボードを開く →",
     "badge_text": "Stellar Soroban構築",
-    "footer_text": "very-princeはオープンソース — MITライセンス"
+    "footer_text": "Stellar-Payはオープンソース — MITライセンス"
   },
   "features": {
     "on_chain": {

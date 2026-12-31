@@ -1,6 +1,6 @@
 # Frontend Package
 
-The frontend package is the user-facing web application for Very-Prince. It provides the dashboard experience for browsing organizations, viewing payout information, and initiating wallet-driven contract interactions.
+The frontend package is the user-facing web application for Stellar-Pay. It provides the dashboard experience for browsing organizations, viewing payout information, and initiating wallet-driven contract interactions.
 
 ## What this package does
 
@@ -29,7 +29,7 @@ From the repository root:
 
 ```bash
 npm install
-npm run dev --workspace @very-prince/frontend
+npm run dev --workspace @stellar-pay/frontend
 ```
 
 Or from the package directory:
@@ -70,4 +70,4 @@ The dashboard features a custom **Date-Range Picker** integrated into the `Fundi
 - **Client-Side Filtering**: Events are fetched in full, and date range filtering is processed client-side. This keeps updates instantaneous and, crucially, preserves the running cumulative sum values (`cumulativeXlm` and `cumulativeStroops` pre-calculated by the indexer backend) of each event dot on the chart.
 - **Preset Ranges**: Supports fast-selection buttons: `All Time`, `Last 7 Days`, `Last 30 Days`, and `Last 90 Days`.
 - **Custom Range Selection**: Offers styled HTML5 date picker inputs with validation (preventing start dates from being set after end dates).
-- **Responsive Layout**: Designed with fluid Tailwind structures that adapt seamlessly between desktop and mobile devices.
+- **Responsive Layout**: Designed with fluid Tailwind structures that adapt seamlessly between desktop and mobile devices.

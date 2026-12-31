@@ -1,6 +1,6 @@
 /**
  * @file router.ts
- * @description tRPC router definition for the Very-prince backend.
+ * @description tRPC router definition for the Stellar-Pay backend.
  */
 
 import { z } from "zod";

@@ -5,8 +5,8 @@
 ///   2. Non-compliant or malicious callbacks result in complete state reversion.
 ///   3. Flash loan fees are securely credited to the fractional asset holders.
 #[cfg(test)]
-mod flash_loan_tests {
-    use crate::{PayoutRegistry, PayoutRegistryClient, PrinceError};
+mod tests {
+    use crate::{PayoutRegistry, PayoutRegistryClient};
     use soroban_sdk::testutils::Address as _;
     use soroban_sdk::{token, Address, Env, Symbol, Val, Vec};
 

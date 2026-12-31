@@ -10,6 +10,5 @@
  */
 
 process.env.JWT_SECRET ??= "vitest-jwt-secret-0123456789abcdef0123456789abcdef";
-process.env.RESEND_API_KEY ??= "re_vitest_key_0123456789";
 process.env.RPC_URL ??= "https://soroban-testnet.stellar.org";
 process.env.NODE_ENV ??= "test";

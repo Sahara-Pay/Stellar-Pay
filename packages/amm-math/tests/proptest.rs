@@ -11,14 +11,14 @@ proptest! {
         if let Some(sqrt) = isqrt(n) {
             // Check lower bound: sqrt² ≤ n
             let sqrt_squared = sqrt.checked_mul(sqrt);
-            prop_assert!(sqrt_squared.map_or(false, |sq| sq <= n), 
+            prop_assert!(sqrt_squared.is_some_and(|sq| sq <= n), 
                 "isqrt({})² = {} should be ≤ {}", n, sqrt_squared.unwrap_or(u128::MAX), n);
             
             // Check upper bound: n < (sqrt + 1)²
             let sqrt_plus_1 = sqrt.checked_add(1);
             if let Some(sp1) = sqrt_plus_1 {
                 let sp1_squared = sp1.checked_mul(sp1);
-                prop_assert!(sp1_squared.map_or(true, |sq| n < sq), 
+                prop_assert!(sp1_squared.is_none_or(|sq| n < sq), 
                     "isqrt({})+1² = {} should be > {}", n, sp1_squared.unwrap_or(u128::MAX), n);
             }
         }
@@ -42,12 +42,9 @@ proptest! {
         if n1 <= n2 {
             let sqrt1 = isqrt(n1);
             let sqrt2 = isqrt(n2);
-            match (sqrt1, sqrt2) {
-                (Some(s1), Some(s2)) => {
-                    prop_assert!(s1 <= s2, 
-                        "isqrt({}) = {} should be ≤ isqrt({}) = {}", n1, s1, n2, s2);
-                }
-                _ => {}
+            if let (Some(s1), Some(s2)) = (sqrt1, sqrt2) {
+                prop_assert!(s1 <= s2, 
+                    "isqrt({}) = {} should be ≤ isqrt({}) = {}", n1, s1, n2, s2);
             }
         }
     }
@@ -72,51 +69,50 @@ proptest! {
 
     #[test]
     fn prop_isqrt_range(n in 0u128..) {
-        // isqrt(n) should be in range [0, √n]
+        // isqrt(n) should satisfy sqrt^2 <= n
         if let Some(sqrt) = isqrt(n) {
-            // Lower bound: sqrt ≥ 0
-            prop_assert!(sqrt >= 0, "isqrt({}) should be ≥ 0, got {}", n, sqrt);
-            
-            // Upper bound: sqrt ≤ √n (approximately)
-            // We check this by verifying sqrt² ≤ n
             let sqrt_squared = sqrt.checked_mul(sqrt);
-            prop_assert!(sqrt_squared.map_or(false, |sq| sq <= n), 
+            prop_assert!(sqrt_squared.is_some_and(|sq| sq <= n), 
                 "isqrt({})² = {} should be ≤ {}", n, sqrt_squared.unwrap_or(u128::MAX), n);
         }
     }
 
     #[test]
-    fn prop_isqrt_idempotent(n in 0u128..) {
-        // isqrt(isqrt(n)) should converge quickly
+    fn prop_isqrt_fourth_root_bound(n in 0u128..) {
+        // Applying isqrt twice yields floor(n^(1/4)), which for n >= 1 satisfies 1 <= isqrt(isqrt(n)) <= isqrt(n)
         if let Some(sqrt1) = isqrt(n) {
             if let Some(sqrt2) = isqrt(sqrt1) {
-                // For n ≥ 1, isqrt(isqrt(n)) should be either isqrt(n) or isqrt(n)-1
-                // This tests convergence properties
                 if n >= 1 {
-                    prop_assert!(sqrt2 == sqrt1 || sqrt2 == sqrt1.saturating_sub(1),
-                        "isqrt(isqrt({})) = {} should converge to {} or {}", n, sqrt2, sqrt1, sqrt1.saturating_sub(1));
+                    prop_assert!(sqrt2 >= 1 && sqrt2 <= sqrt1,
+                        "isqrt(isqrt({})) = {} should be in [1, {}]", n, sqrt2, sqrt1);
+                } else {
+                    prop_assert_eq!(sqrt2, 0);
                 }
             }
         }
     }
 
     #[test]
-    fn prop_isqrt_special_cases() {
-        // Test specific mathematical properties
-        prop_assert_eq!(isqrt(0), Some(0), "isqrt(0) should be 0");
-        prop_assert_eq!(isqrt(1), Some(1), "isqrt(1) should be 1");
-        prop_assert_eq!(isqrt(u128::MAX), Some(340282366920938463463374607431768211455u128), 
-            "isqrt(u128::MAX) should be √(2¹²⁸-1)");
-    }
-
-    #[test]
-    fn prop_isqrt_power_of_two(exp in 0u8..64) {
-        // Test powers of 2: isqrt(2^exp) = 2^(exp/2)
+    fn prop_isqrt_power_of_two(exp in 0u8..128) {
+        // For even exponents 2k: isqrt(2^(2k)) == 2^k exactly.
+        // For odd exponents 2k+1: 2^k <= isqrt(2^(2k+1)) < 2^(k+1) and sqrt^2 <= 2^exp < (sqrt+1)^2.
         let n = 1u128 << exp;
-        let expected = 1u128 << (exp / 2);
-        if let Some(result) = isqrt(n) {
-            prop_assert_eq!(result, expected, 
-                "isqrt(2^{}) = {} should equal 2^{} = {}", exp, result, exp / 2, expected);
+        let half = 1u128 << (exp / 2);
+        let result = isqrt(n).expect("power of two must have valid isqrt");
+        if exp % 2 == 0 {
+            prop_assert_eq!(
+                result, half,
+                "isqrt(2^{}) = {} should equal 2^{} = {}",
+                exp, result, exp / 2, half
+            );
+        } else {
+            let next_pow = 1u128 << ((exp / 2) + 1);
+            prop_assert!(
+                result >= half && result < next_pow,
+                "isqrt(2^{}) = {} should be in [{}, {})",
+                exp, result, half, next_pow
+            );
+            prop_assert!(result * result <= n && (result + 1) * (result + 1) > n);
         }
     }
 
@@ -131,29 +127,16 @@ proptest! {
             let n = (square as i64 + delta) as u128;
             if let Some(sqrt) = isqrt(n) {
                 let expected = if delta <= 0 { base } else { base + 1 };
-                prop_assert!(sqrt == expected as u128 || sqrt == expected as u128 - 1,
+                prop_assert!(sqrt == expected || sqrt == expected - 1,
                     "isqrt({}² + {}) = {} should be close to {}", base, delta, sqrt, expected);
             }
         }
     }
 
     #[test]
-    fn prop_isqrt_large_values() {
-        // Test very large values to ensure no overflow
-        prop_assert!(isqrt(u128::MAX).is_some(), "isqrt(u128::MAX) should not overflow");
-        prop_assert!(isqrt(u128::MAX - 1).is_some(), "isqrt(u128::MAX - 1) should not overflow");
-        
-        // Test values near u128::MAX / 2
-        let half_max = u128::MAX / 2;
-        prop_assert!(isqrt(half_max).is_some(), "isqrt(u128::MAX/2) should not overflow");
-    }
-
-    #[test]
     fn prop_isqrt_convergence_rate(n in 1000u128..1_000_000) {
-        // Test that the algorithm converges quickly for medium-sized numbers
-        // This indirectly tests the efficiency of the initial guess
-        let _ = isqrt(n); // Just ensure it completes without panicking
-        prop_assert!(true, "isqrt({}) should complete quickly", n);
+        // Ensure medium-sized numbers converge to a valid root
+        prop_assert!(isqrt(n).is_some(), "isqrt({}) should complete quickly", n);
     }
 
     #[test]
@@ -175,43 +158,20 @@ proptest! {
     }
 
     #[test]
-    fn prop_isqrt_boundary_values() {
-        // Test boundary values around powers of 2
-        for exp in 0..64u32 {
-            let power = 1u128 << exp;
-            if power > 0 {
-                // Test power - 1, power, power + 1
-                for delta in -1i64..=1i64 {
-                    let n = (power as i64 + delta) as u128;
-                    let _ = isqrt(n); // Should not panic
-                }
-            }
-        }
-        prop_assert!(true, "All boundary values handled correctly");
-    }
-
-    #[test]
     fn prop_isqrt_multiplicative_property(a in 1u64..1000, b in 1u64..1000) {
-        // Test that isqrt(a*b) is close to isqrt(a)*isqrt(b)
-        // This is not exact due to integer rounding, but should be close
+        // Since sa <= sqrt(a) < sa + 1 and sb <= sqrt(b) < sb + 1,
+        // sa * sb <= sqrt(a * b) < (sa + 1) * (sb + 1), so sa * sb <= isqrt(a * b) < (sa + 1) * (sb + 1).
         let a = a as u128;
         let b = b as u128;
-        let product = a.checked_mul(b);
-        
-        if let Some(prod) = product {
-            let sqrt_ab = isqrt(prod);
-            let sqrt_a = isqrt(a);
-            let sqrt_b = isqrt(b);
-            
-            if let (Some(sab), Some(sa), Some(sb)) = (sqrt_ab, sqrt_a, sqrt_b) {
-                let product_of_sqrts = sa.checked_mul(sb);
-                if let Some(pos) = product_of_sqrts {
-                    // The difference should be at most 1 due to rounding
-                    let diff = if sab > pos { sab - pos } else { pos - sab };
-                    prop_assert!(diff <= 1 || diff <= sab / 100,
-                        "isqrt({}*{}) = {} should be close to isqrt({})*isqrt({}) = {}", 
-                        a, b, sab, a, b, pos);
-                }
+        if let Some(prod) = a.checked_mul(b) {
+            if let (Some(sab), Some(sa), Some(sb)) = (isqrt(prod), isqrt(a), isqrt(b)) {
+                let lower = sa * sb;
+                let upper = (sa + 1) * (sb + 1);
+                prop_assert!(
+                    sab >= lower && sab < upper,
+                    "isqrt({}*{}) = {} should be in [{}, {})",
+                    a, b, sab, lower, upper
+                );
             }
         }
     }
@@ -230,6 +190,35 @@ proptest! {
             prop_assert!(ss <= sum_of_sqrts,
                 "isqrt({}+{}) = {} should be ≤ isqrt({}) + isqrt({}) + 1 = {}",
                 a, b, ss, a, b, sum_of_sqrts);
+        }
+    }
+}
+
+#[test]
+fn test_isqrt_special_cases() {
+    assert_eq!(isqrt(0), Some(0), "isqrt(0) should be 0");
+    assert_eq!(isqrt(1), Some(1), "isqrt(1) should be 1");
+    assert_eq!(
+        isqrt(u128::MAX),
+        Some(18446744073709551615u128),
+        "isqrt(u128::MAX) should be floor(sqrt(2^128 - 1)) = 2^64 - 1"
+    );
+}
+
+#[test]
+fn test_isqrt_large_values_no_overflow() {
+    assert!(isqrt(u128::MAX).is_some(), "isqrt(u128::MAX) should not overflow");
+    assert!(isqrt(u128::MAX - 1).is_some(), "isqrt(u128::MAX - 1) should not overflow");
+    let half_max = u128::MAX / 2;
+    assert!(isqrt(half_max).is_some(), "isqrt(u128::MAX/2) should not overflow");
+}
+
+#[test]
+fn test_isqrt_boundary_values() {
+    for exp in 0..127u32 {
+        let power = 1u128 << exp;
+        for n in [power.saturating_sub(1), power, power.saturating_add(1)] {
+            assert!(isqrt(n).is_some());
         }
     }
 }
@@ -264,12 +253,9 @@ mod additional_tests {
             if input1 <= input2 {
                 let out1 = compute_output_amount(input1, reserve_in, reserve_out);
                 let out2 = compute_output_amount(input2, reserve_in, reserve_out);
-                match (out1, out2) {
-                    (Some(o1), Some(o2)) => {
-                        prop_assert!(o1 <= o2,
-                            "Output for input {} should be ≤ output for input {}", input1, input2);
-                    }
-                    _ => {}
+                if let (Some(o1), Some(o2)) = (out1, out2) {
+                    prop_assert!(o1 <= o2,
+                        "Output for input {} should be ≤ output for input {}", input1, input2);
                 }
             }
         }
@@ -288,7 +274,7 @@ mod additional_tests {
                     let input_back = compute_input_amount(out, reserve_in, reserve_out);
                     if let Some(in_back) = input_back {
                         // Allow for some slippage, but should be reasonably close
-                        let diff = if amount > in_back { amount - in_back } else { in_back - amount };
+                        let diff = amount.abs_diff(in_back);
                         prop_assert!(diff <= amount / 10 || diff <= 100,
                             "Round-trip calculation should be close: {} -> {} -> {}", amount, out, in_back);
                     }

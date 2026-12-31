@@ -96,10 +96,10 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: very-prince-ebpf-alerts
+  name: stellar-pay-ebpf-alerts
   namespace: monitoring
   labels:
-    app.kubernetes.io/name: very-prince-ebpf-alerts
+    app.kubernetes.io/name: stellar-pay-ebpf-alerts
     release: kube-prometheus-stack
 spec:
   groups:

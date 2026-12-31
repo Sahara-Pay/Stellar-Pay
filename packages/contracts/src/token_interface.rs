@@ -179,31 +179,3 @@ pub fn sac_burn(
     let token = token::TokenClient::new(env, token_address);
     token.burn(from, amount);
 }
-
-/// Set the administrator of the SAC token.
-///
-/// Delegates to the SAC admin `set_admin(new_admin)` function.
-#[inline]
-pub fn sac_set_admin(
-    env: &Env,
-    token_address: &Address,
-    new_admin: &Address,
-) {
-    let sac_admin = token::StellarAssetClient::new(env, token_address);
-    sac_admin.set_admin(new_admin);
-}
-
-/// Clawback tokens from the specified `from` address.
-///
-/// Delegates to the SAC admin `clawback(from, amount)` function. This is useful
-/// for regulatory compliance or recovering mistakenly sent tokens.
-#[inline]
-pub fn sac_clawback(
-    env: &Env,
-    token_address: &Address,
-    from: &Address,
-    amount: &i128,
-) {
-    let sac_admin = token::StellarAssetClient::new(env, token_address);
-    sac_admin.clawback(from, amount);
-}

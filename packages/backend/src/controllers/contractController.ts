@@ -13,7 +13,7 @@ import type {
   PayoutResponse,
   ClaimTransactionResponse,
   SubmitTransactionResponse,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 // ─── Controller ───────────────────────────────────────────────────────────────
 

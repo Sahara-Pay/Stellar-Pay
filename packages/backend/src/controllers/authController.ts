@@ -9,7 +9,7 @@
 import { authService, NonceResponse } from "../services/authService.js";
 import type {
   AuthVerifySuccessResponse,
-} from "@very-prince/types";
+} from "@stellar-pay/types";
 
 // ─── Controller ─────────────────────────────────────────────────────────────
 

@@ -1,6 +1,6 @@
 /**
  * @file layout.tsx
- * @description Root layout for the very-prince Next.js application.
+ * @description Root layout for the Stellar-Pay Next.js application.
  *
  * Analytics: Plausible (privacy-first, GDPR-compliant, no cookies).
  * Custom events are fired via window.plausible() — see lib/analytics.ts.
@@ -38,16 +38,16 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
   ),
   title: {
-    template: "%s | very-prince",
-    default: "very-prince – Stellar Payout Registry",
+    template: "%s | Stellar-Pay",
+    default: "Stellar-Pay – Stellar Payout Registry",
   },
   description:
     "A decentralized multi-organization payout registry built on Stellar Soroban. Track and claim contributor payouts transparently on-chain.",
   keywords: ["Stellar", "Soroban", "DeFi", "Open Source", "Payouts"],
   manifest: "/manifest.json",
   openGraph: {
-    siteName: "very-prince",
-    title: "very-prince — Stellar Payout Registry",
+    siteName: "Stellar-Pay",
+    title: "Stellar-Pay — Stellar Payout Registry",
     description:
       "A decentralized multi-organization payout registry built on Stellar Soroban. Track and claim contributor payouts transparently on-chain.",
     type: "website",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "very-prince — Stellar Payout Registry",
+    title: "Stellar-Pay — Stellar Payout Registry",
     description:
       "A decentralized multi-organization payout registry built on Stellar Soroban. Track and claim contributor payouts transparently on-chain.",
   },

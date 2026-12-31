@@ -99,7 +99,7 @@ vi.mock("@stellar/stellar-sdk", () => {
   };
 });
 
-vi.mock("@very-prince/types", () => ({
+vi.mock("@stellar-pay/types", () => ({
   PrinceError: {},
   PrinceErrorMessage: {},
 }));

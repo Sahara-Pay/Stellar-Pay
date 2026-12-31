@@ -1,6 +1,6 @@
 # Docs Package
 
-The docs package contains the Docusaurus website for Very-Prince. It is the primary place for product, architecture, and contributor-facing documentation.
+The docs package contains the Docusaurus website for Stellar-Pay. It is the primary place for product, architecture, and contributor-facing documentation.
 
 ## What this package does
 
@@ -19,7 +19,7 @@ From the repository root:
 
 ```bash
 npm install
-npm run start --workspace @very-prince/docs
+npm run start --workspace @stellar-pay/docs
 ```
 
 Or from the package directory:

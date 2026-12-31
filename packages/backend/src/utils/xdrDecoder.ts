@@ -187,7 +187,7 @@ export function decodeSorobanEvent(rawEvent: {
   // Decode all topics
   const decodedTopics = rawEvent.topic.map(decodeTopic);
 
-  // Extract event name from topic[1] (topic[0] is the contract name "VeryPrince")
+  // Extract event name from topic[1] (topic[0] is the contract name "StellarPay")
   const eventName = decodedTopics[1]?.toString() ?? "Unknown";
 
   // Decode the value/data payload

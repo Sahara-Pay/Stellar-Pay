@@ -23,13 +23,13 @@ export async function generateMetadata({
       process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
     ),
     title: {
-      template: "%s | very-prince",
+      template: "%s | Stellar-Pay",
       default: dictionary.home.title,
     },
     description: dictionary.home.description,
     keywords: ["Stellar", "Soroban", "DeFi", "Open Source", "Payouts"],
     openGraph: {
-      siteName: "very-prince",
+      siteName: "Stellar-Pay",
       title: dictionary.home.title,
       description: dictionary.home.description,
       type: "website",

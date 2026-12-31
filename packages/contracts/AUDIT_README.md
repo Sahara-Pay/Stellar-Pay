@@ -176,6 +176,6 @@ All state-changing functions follow CEI pattern:
 ## Contact Information
 
 For audit questions or clarification:
-- Repository: https://github.com/Zakky-Fatty/Very-prince
+- Repository: https://github.com/Sahara-Pay/Stellar-Pay
 - Contract: packages/contracts/src/lib.rs
 - Tests: packages/contracts/src/tests.rs

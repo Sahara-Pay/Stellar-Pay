@@ -25,15 +25,19 @@ export class XdrStreamErrorBoundary extends React.Component<
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+  override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    const suffix =
+      this.props.operationIndex !== undefined
+        ? ` in operation #${this.props.operationIndex}`
+        : "";
     console.error(
-      `XdrStreamErrorBoundary caught error${this.props.operationIndex !== undefined ? ` in operation #${this.props.operationIndex}` : ""}:`,
+      `XdrStreamErrorBoundary caught error${suffix}:`,
       error,
       errorInfo,
     );
   }
 
-  render(): React.ReactNode {
+  override render(): React.ReactNode {
     if (this.state.hasError) {
       const idx = this.props.operationIndex;
       return (
@@ -75,11 +79,11 @@ export class XdrEnvelopeErrorBoundary extends React.Component<
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+  override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
     console.error("XdrEnvelopeErrorBoundary caught error:", error, errorInfo);
   }
 
-  render(): React.ReactNode {
+  override render(): React.ReactNode {
     if (this.state.hasError) {
       return (
         <div

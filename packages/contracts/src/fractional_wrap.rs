@@ -324,7 +324,7 @@ mod tests {
     fn preview_unwrap_degraded_pool_clamped() {
         // 2 shares : 1 asset.  ceil(2*2/3) = ceil(1.33) = 2, clamped to 1.
         let returned = preview_unwrap(2, 2, 1).unwrap();
-        assert!(returned <= 1, "returned={}", returned);
+        assert!(returned <= 1, "returned={returned}");
     }
 
     #[test]
@@ -359,7 +359,7 @@ mod tests {
             let new_ts = ts + shares;
             let new_ta = ta + assets;
             let returned = preview_unwrap(shares, new_ts, new_ta).unwrap();
-            assert!(returned <= assets, "returned {} from deposit of {}", returned, assets);
+            assert!(returned <= assets, "returned {returned} from deposit of {assets}");
         }
     }
 
@@ -683,7 +683,7 @@ mod tests {
             };
             let sum = a1.checked_add(a2);
             prop_assert!(
-                sum.map_or(false, |s| s <= total_assets + 2),
+                sum.is_some_and(|s| s <= total_assets + 2),
                 "two-holder sum {} exceeds pool {} + 2", sum.unwrap_or(i128::MAX), total_assets
             );
         }

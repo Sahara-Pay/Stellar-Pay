@@ -299,9 +299,9 @@ export class WebhookWorker {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "User-Agent": "Very-prince-Webhook/1.0",
-          "X-Very-prince-Signature": signature,
-          "X-Very-prince-Timestamp": payload.timestamp,
+          "User-Agent": "Stellar-Pay-Webhook/1.0",
+          "X-Stellar-Pay-Signature": signature,
+          "X-Stellar-Pay-Timestamp": payload.timestamp,
         },
         body: payloadString,
         signal: AbortSignal.timeout(WEBHOOK_DELIVERY_TIMEOUT_MS),

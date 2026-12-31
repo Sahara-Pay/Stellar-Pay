@@ -1,6 +1,6 @@
 # Soroban SDK Version Upgrade Guide
 
-This guide provides a comprehensive approach to safely upgrading Soroban SDK versions in the Very-Prince project, based on real-world migration experience from SDK 21.x to 22.x.
+This guide provides a comprehensive approach to safely upgrading Soroban SDK versions in the Stellar-Pay project, based on real-world migration experience from SDK 21.x to 22.x.
 
 ## Overview
 

@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Cilium Helm values – eBPF network observability for very-prince
+# Cilium Helm values – eBPF network observability for stellar-pay
 #
 # Install / upgrade:
 #   helm repo add cilium https://helm.cilium.io

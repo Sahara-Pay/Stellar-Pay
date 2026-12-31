@@ -3,13 +3,13 @@ version: '3.8'
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: very-prince-postgres
+    container_name: stellar-pay-postgres
     ports:
       - "5432:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: very_prince
+      POSTGRES_DB: stellar_pay
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +20,7 @@ services:
 
   redis:
     image: redis:7
-    container_name: very-prince-redis
+    container_name: stellar-pay-redis
     ports:
       - "6379:6379"
     volumes:

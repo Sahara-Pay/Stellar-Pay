@@ -22,8 +22,9 @@ When swapping fractional tokens natively on-chain, calculating the exact xy=k AM
 Combines the speed of bitwise approximation with the precision of Newton-Raphson iteration:
 
 ```rust
-// Initial guess via bit manipulation
-let mut x = 1u128 << ((n.leading_zeros() as u128) / 2);
+// Initial overestimate >= floor(sqrt(n)) via bit-length
+let bit_length = 128 - n.leading_zeros();
+let mut x = 1u128 << ((bit_length + 1) / 2);
 
 // Newton iteration: x_{k+1} = (x_k + n/x_k) / 2
 loop {
@@ -84,7 +85,7 @@ assert_eq!(isqrt(15), Some(3));  // 3² = 9 ≤ 15 < 16 = 4²
 
 // Large values
 assert_eq!(isqrt(1_000_000), Some(1000));
-assert_eq!(isqrt(u128::MAX), Some(340282366920938463463374607431768211455));
+assert_eq!(isqrt(u128::MAX), Some(18446744073709551615));
 ```
 
 ### AMM Calculations
