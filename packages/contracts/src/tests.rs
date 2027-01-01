@@ -2382,14 +2382,14 @@ mod mpt_and_verifier_tests {
     /// and can be retrieved via get_token_metadata, mapping 1:1 with the SAC.
     #[test]
     fn test_token_metadata_after_init() {
-        let Setup { client, .. } = setup();
+        let Setup { env, client, .. } = setup();
 
         let metadata = client.get_token_metadata();
-        // SAC tokens registered via register_stellar_asset_contract_v2 have defaults:
-        // name: "", symbol: "", decimals: 7
+        let sac = token::Client::new(&env, &client.get_token());
         assert_eq!(metadata.decimals, 7);
-        assert!(metadata.name.is_empty());
-        assert!(metadata.symbol.is_empty());
+        assert_eq!(metadata.decimals, sac.decimals());
+        assert_eq!(metadata.name, sac.name());
+        assert_eq!(metadata.symbol, sac.symbol());
     }
 
     /// Verify that token_balance correctly queries the underlying SAC balance.

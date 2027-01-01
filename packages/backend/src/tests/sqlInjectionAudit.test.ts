@@ -18,6 +18,7 @@ const SELF_RELPATH = "tests/sqlInjectionAudit.test.ts";
  */
 const PARAMETERIZED_RAW_SQL_MODULES = new Set([
   "services/indexerBulkUpsert.ts",
+  "services/webhookPartitionRouter.ts",
 ]);
 
 function findAllTsFiles(dir: string, files: string[] = []): string[] {
@@ -35,7 +36,12 @@ function findAllTsFiles(dir: string, files: string[] = []): string[] {
 
 const tsFiles = findAllTsFiles(SRC_DIR).filter((file) => {
   const relPath = path.relative(SRC_DIR, file).replace(/\\/g, "/");
-  return !relPath.includes("/migrations/") && relPath !== SELF_RELPATH;
+  return (
+    !relPath.includes("/migrations/") &&
+    !relPath.endsWith(".test.ts") &&
+    !relPath.endsWith(".spec.ts") &&
+    relPath !== SELF_RELPATH
+  );
 });
 
 describe("SQL Injection Audit", () => {

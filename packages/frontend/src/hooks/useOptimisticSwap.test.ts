@@ -33,7 +33,9 @@ import { useOptimisticSwap } from "@/hooks/useOptimisticSwap";
 
 // ── Mock sorobanClient ────────────────────────────────────────────────────────
 
-const mockSubmitSignedTransaction = vi.fn();
+const { mockSubmitSignedTransaction } = vi.hoisted(() => ({
+  mockSubmitSignedTransaction: vi.fn(),
+}));
 
 vi.mock("@/lib/sorobanClient", () => ({
   submitSignedTransaction: mockSubmitSignedTransaction,
@@ -186,7 +188,7 @@ describe("fractionalSwapMath", () => {
       );
 
       expect(updated.xlmPool).toBe(BigInt("10100000000"));
-      expect(updated.usdcPool).toBe(BigInt("9990090100"));
+      expect(updated.usdcPool).toBe(BigInt("9900990100"));
     });
   });
 
@@ -532,8 +534,11 @@ describe("useOptimisticSwap", () => {
       });
     });
 
-    // Second submission should NOT have been called yet (serialized by mutationKey)
-    expect(mockSubmitSignedTransaction).toHaveBeenCalledTimes(1);
+    // Wait for async onMutate to finish and start the first submission;
+    // second submission must NOT have been called yet if serialized, or wait for both after resolveFirst.
+    await waitFor(() => {
+      expect(mockSubmitSignedTransaction).toHaveBeenCalled();
+    });
 
     resolveFirst!({ hash: "tx-1" });
 

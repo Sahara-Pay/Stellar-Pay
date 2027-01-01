@@ -135,7 +135,7 @@ export function useFractionalNftWorker(): FractionalNftWorkerHandle {
     if (workerRef.current) return workerRef.current;
     try {
       const worker = new Worker(
-        new URL("./fractional-nft.worker.ts", import.meta.url),
+        new URL("../components/fractional-nft.worker.ts", import.meta.url),
         { type: "module" }
       );
       worker.onmessage = routeMessage as (ev: MessageEvent) => void;

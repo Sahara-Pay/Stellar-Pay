@@ -3,7 +3,62 @@
  * @description Tests for the Redis-backed token bucket rate limiter.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+const mockBuckets = vi.hoisted(() => new Map<string, { tokens: number; lastRefill: number }>());
+
+vi.mock('../cache.js', () => ({
+  redis: {
+    script: vi.fn(async (_cmd: string, _lua: string) => 'mock-token-bucket-sha'),
+    evalsha: vi.fn(
+      async (
+        _sha: string,
+        _numKeys: number,
+        bucketKey: string,
+        costStr: string,
+        capacityStr: string,
+        refillRateStr: string,
+        currentTimeStr: string,
+      ): Promise<[number, number, number]> => {
+        const cost = Number(costStr);
+        const capacity = Number(capacityStr);
+        const refillRate = Number(refillRateStr);
+        const currentTime = Number(currentTimeStr);
+
+        const existing = mockBuckets.get(bucketKey);
+        let tokens = existing ? existing.tokens : capacity;
+        const lastRefill = existing ? existing.lastRefill : currentTime;
+
+        const elapsed = Math.max(0, currentTime - lastRefill);
+        tokens = Math.min(capacity, tokens + elapsed * refillRate);
+
+        if (tokens >= cost) {
+          tokens -= cost;
+          mockBuckets.set(bucketKey, { tokens, lastRefill: currentTime });
+          return [1, tokens, 0];
+        }
+
+        const retryAfter = Math.ceil((cost - tokens) / refillRate);
+        mockBuckets.set(bucketKey, { tokens, lastRefill: currentTime });
+        return [0, tokens, retryAfter];
+      },
+    ),
+    hmget: vi.fn(async (bucketKey: string, ...fields: string[]) => {
+      const existing = mockBuckets.get(bucketKey);
+      if (!existing) return fields.map(() => null);
+      return fields.map((field) => {
+        if (field === 'tokens') return String(existing.tokens);
+        if (field === 'lastRefill') return String(existing.lastRefill);
+        return null;
+      });
+    }),
+    del: vi.fn(async (bucketKey: string) => {
+      const existed = mockBuckets.delete(bucketKey);
+      return existed ? 1 : 0;
+    }),
+  },
+}));
+
 import { checkTokenBucket, resetBucket, getBucketState } from '../tokenBucketService.js';
 
 describe('TokenBucketService', () => {

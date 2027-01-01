@@ -15,20 +15,7 @@ import DebugToggleClient from "@/components/DebugToggleClient";
 import OfflineSyncListener from "@/components/OfflineSyncListener";
 import RoutePrefetcher from "@/components/RoutePrefetcher";
 import { TRPCProvider } from "@/trpc/provider";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
 
 
 // ── SEO Metadata ──────────────────────────────────────────────────────────────
@@ -77,7 +64,7 @@ export default function RootLayout({
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "";
 
   return (
-    <html lang="en" translate="no" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} notranslate`}>
+    <html lang="en" translate="no" suppressHydrationWarning className="notranslate">
       <head>
         <meta name="google" content="notranslate" />
         {/* PWA — Apple/iOS meta tags for home screen install */}

@@ -131,10 +131,10 @@ describe("FractionalNftCard — pure helpers", () => {
 
     it("reports up to 3 holders in descending order", () => {
       const slices: OwnershipSlice[] = [
-        mkSlice("GAAAA", 0, 10, 0),
-        mkSlice("GBBBB", 10, 60, 0), // largest
-        mkSlice("GCCCC", 60, 80, 0),
-        mkSlice("GDDDD", 80, 100, 0),
+        mkSlice("GAAAA", 0, 15, 0),
+        mkSlice("GBBBB", 15, 65, 0), // largest (50%)
+        mkSlice("GCCCC", 65, 95, 0), // 2nd (30%)
+        mkSlice("GDDDD", 95, 100, 0), // 4th smallest (5%)
       ];
       const s = buildOwnershipSummary(slices);
       expect(s.indexOf("GBBBB")).toBeLessThan(s.indexOf("GCCCC"));

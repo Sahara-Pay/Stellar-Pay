@@ -201,13 +201,19 @@ export class RedisStreamsConsumerService {
       try {
         // XREAD (no group) + BLOCK + per-instance cursor => every instance
         // gets every event instantly. This is the core of the fan-out design.
+        const readStartedAt = Date.now();
         const replies = await redis.xread(
           'COUNT', String(REDIS_STREAMS_BATCH_SIZE),
           'BLOCK', String(REDIS_STREAMS_BLOCK_MS),
           'STREAMS', REDIS_STREAMS_KEY, this.lastStreamId,
         );
 
-        if (!replies || replies.length === 0) continue;
+        if (!replies || replies.length === 0) {
+          if (Date.now() - readStartedAt < 1) {
+            await sleep(1);
+          }
+          continue;
+        }
 
         for (const [, messages] of replies) {
           for (const [streamId, fields] of messages) {

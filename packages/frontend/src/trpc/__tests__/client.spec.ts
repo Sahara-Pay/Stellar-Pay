@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { trpcClient } from '../client';
 
 describe('trpc client', () => {
-  it('imports and exposes a client object', () => {
+  it('imports and exposes a client proxy', () => {
     expect(trpcClient).toBeTruthy();
-    expect(typeof trpcClient).toBe('object');
+    expect(['object', 'function']).toContain(typeof trpcClient);
+    expect(trpcClient.organization).toBeDefined();
   });
 });

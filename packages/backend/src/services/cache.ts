@@ -33,22 +33,35 @@ const REDIS_URL = process.env["REDIS_URL"] || "redis://localhost:6379";
  *   connection is lost, preventing a backlog of pending promises.
  * - retryStrategy: Implements a custom backoff strategy with a maximum of 3 retries.
  */
+const IS_TEST_ENV =
+  process.env["NODE_ENV"] === "test" || Boolean(process.env["VITEST"]);
+
 export const redis = new Redis(REDIS_URL, {
-  maxRetriesPerRequest: 1, 
+  lazyConnect: IS_TEST_ENV,
+  maxRetriesPerRequest: 1,
   retryStrategy(times) {
-    if (times > 3) return null; 
+    if (IS_TEST_ENV || times > 3) return null;
     return Math.min(times * 100, 3000);
   },
 });
 
 export const bullRedisConnection = new Redis(REDIS_URL, {
+  lazyConnect: IS_TEST_ENV,
   maxRetriesPerRequest: null,
+  retryStrategy(times) {
+    if (IS_TEST_ENV) return null;
+    return Math.min(times * 200, 5000);
+  },
 });
 
 // ─── Event Listeners ─────────────────────────────────────────────────────────
 
 redis.on("error", (err) => {
   logger.error({ err }, "Redis error");
+});
+
+bullRedisConnection.on("error", (err) => {
+  logger.error({ err }, "BullMQ Redis error");
 });
 
 // ─── Public API ─────────────────────────────────────────────────────────────

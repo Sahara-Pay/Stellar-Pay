@@ -54,6 +54,7 @@ RUN turbo prune @stellar-pay/frontend --docker
 # Stage 3: Install dependencies from the pruned lockfile (no source yet)
 # ─────────────────────────────────────────────────────────────────────────────
 FROM base AS deps
+COPY .npmrc ./
 COPY --from=pruner /app/out/json/ ./
 COPY --from=pruner /app/out/package-lock.json ./package-lock.json
 

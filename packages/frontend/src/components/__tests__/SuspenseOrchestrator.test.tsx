@@ -187,7 +187,7 @@ describe("SuspenseOrchestrator", () => {
 
   test("useZeroLayoutShiftMutation executes mutation and handles errors without main-thread jank", async () => {
     const successMutation = vi.fn().mockResolvedValue("success_output");
-    render(<MutationComponent mutationFn={successMutation} />);
+    const { unmount } = render(<MutationComponent mutationFn={successMutation} />);
 
     await act(async () => {
       screen.getByTestId("mutate-btn").click();
@@ -195,6 +195,7 @@ describe("SuspenseOrchestrator", () => {
 
     expect(successMutation).toHaveBeenCalledWith("payload");
     expect(screen.getByTestId("mutation-result").textContent).toBe("success_output");
+    unmount();
 
     const failureMutation = vi.fn().mockRejectedValue(new Error("mutation_error_msg"));
     render(<MutationComponent mutationFn={failureMutation} />);

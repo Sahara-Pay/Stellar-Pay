@@ -1,20 +1,41 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { Keypair } from '@stellar/stellar-sdk';
+import { z } from 'zod';
 import { prisma } from '../services/db.js';
 import { JWT_SECRET } from '../config/env.js';
 import jwt from 'jsonwebtoken';
+
+const SaveEmailPreferenceSchema = z.object({
+  address: z.string().trim().startsWith('G').length(56),
+  email: z.string().trim().email().max(254),
+  signature: z.string().min(1),
+  message: z.string().min(1).max(1024),
+});
+
+const DeleteEmailPreferenceSchema = z.object({
+  address: z.string().trim().startsWith('G').length(56),
+  signature: z.string().min(1),
+  message: z.string().min(1).max(1024),
+});
+
+const UnsubscribeQuerySchema = z.object({
+  token: z.string().trim().min(1),
+});
 
 export const notificationController = {
   /**
    * Securely save email preference using a cryptographic signature.
    */
   async saveEmailPreference(request: FastifyRequest, reply: FastifyReply) {
-    const { address, email, signature, message } = request.body as {
-      address: string;
-      email: string;
-      signature: string;
-      message: string;
-    };
+    const parsed = SaveEmailPreferenceSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({
+        error: 'Bad Request',
+        message: 'Invalid notification preference payload.',
+        details: parsed.error.issues,
+      });
+    }
+    const { address, email, signature, message } = parsed.data;
 
     try {
       // 1. Verify the signature to prove wallet ownership
@@ -46,11 +67,15 @@ export const notificationController = {
    * GDPR Compliance: Hard delete email data.
    */
   async deleteEmailPreference(request: FastifyRequest, reply: FastifyReply) {
-    const { address, signature, message } = request.body as {
-      address: string;
-      signature: string;
-      message: string;
-    };
+    const parsed = DeleteEmailPreferenceSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({
+        error: 'Bad Request',
+        message: 'Invalid delete preference payload.',
+        details: parsed.error.issues,
+      });
+    }
+    const { address, signature, message } = parsed.data;
 
     const keypair = Keypair.fromPublicKey(address);
     if (!keypair.verify(Buffer.from(message), Buffer.from(signature, 'base64'))) {
@@ -68,8 +93,12 @@ export const notificationController = {
    * Handle one-click unsubscribe via token.
    */
   async unsubscribe(request: FastifyRequest, reply: FastifyReply) {
-    const { token } = request.query as { token: string };
-    
+    const parsed = UnsubscribeQuerySchema.safeParse(request.query);
+    if (!parsed.success) {
+      return reply.status(400).send('Invalid unsubscribe token.');
+    }
+    const { token } = parsed.data;
+
     try {
       await prisma.maintainerNotification.updateMany({
         where: { unsubscribeToken: token },
@@ -80,5 +109,5 @@ export const notificationController = {
     } catch {
       return reply.status(400).send('Invalid unsubscribe token.');
     }
-  }
+  },
 };

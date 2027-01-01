@@ -307,13 +307,19 @@ export class StaleCacheService {
    * Force a synchronous refresh (used for cache misses or expired entries).
    */
   private async _forceRefresh<T>(
-    _key: string,
+    key: string,
     cacheKey: string,
     metaKey: string,
     fetcher: () => Promise<T>,
     config: Required<StaleCacheConfig>
   ): Promise<T> {
-    const data = await fetcher();
+    let data: T;
+    try {
+      data = await fetcher();
+    } catch (error) {
+      logger.error({ err: error, key }, "Fetcher failed during cache refresh");
+      throw error;
+    }
     await this._storeEntry(cacheKey, metaKey, data, config.defaultTTL);
     return data;
   }

@@ -63,6 +63,7 @@ RUN turbo prune @stellar-pay/backend --docker
 # ─────────────────────────────────────────────────────────────────────────────
 FROM base AS deps
 # Copy the pruned JSON manifests and lockfile from the pruner stage.
+COPY .npmrc ./
 COPY --from=pruner /app/out/json/ ./
 COPY --from=pruner /app/out/package-lock.json ./package-lock.json
 

@@ -27,6 +27,7 @@
  * - iat: Issued at timestamp
  */
 
+import { createHash } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { staleCacheService } from "./staleCache.js";
 import { logger } from "../utils/logger.js";
@@ -385,13 +386,15 @@ export class JwtCapabilityParser {
 
       // Check expiration with grace period
       const now = Date.now();
-      const expiryTime = decoded.exp * 1000;
+      const expiryTime = typeof decoded.exp === "number" ? decoded.exp * 1000 : 0;
       const timeUntilExpiry = expiryTime - now;
-      const isValid = timeUntilExpiry > -this.config.expiryGracePeriodMs;
+      const isNotExpired = timeUntilExpiry > -this.config.expiryGracePeriodMs;
 
-      if (!isValid) {
+      if (!isNotExpired) {
         errors.push(`Capability expired at ${new Date(expiryTime).toISOString()}`);
       }
+
+      const isValid = errors.length === 0 && isNotExpired;
 
       return {
         payload: decoded,
@@ -468,10 +471,8 @@ export class JwtCapabilityParser {
    * Build a cache key for a JWT token.
    */
   private _buildCacheKey(token: string): string {
-    // Use a hash of the token to avoid storing the full token in cache keys
-    // For simplicity, we use the first 32 chars of the token (header + part of payload)
-    // In production, you'd want to use a proper hash function
-    return `jwt_capability:${token.substring(0, 32)}`;
+    const digest = createHash("sha256").update(token).digest("hex").slice(0, 32);
+    return `jwt_capability:${digest}`;
   }
 
   /**

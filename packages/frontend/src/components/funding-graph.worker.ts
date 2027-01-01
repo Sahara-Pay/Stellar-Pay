@@ -344,14 +344,12 @@ function checkHoverCollision(coords: [number, number]) {
   hoverCoords = coords;
 
   if (coords[0] < 0 || coords[1] < 0 || !nodeX || !nodeY || !nodeRadius) {
-    if (hoveredNodeIndex !== -1) {
-      hoveredNodeIndex = -1;
-      self.postMessage({
-        type: "HOVER_RESULT",
-        node: null,
-        coords: hoverCoords,
-      } as OutboundHoverResult);
-    }
+    hoveredNodeIndex = -1;
+    self.postMessage({
+      type: "HOVER_RESULT",
+      node: null,
+      coords: hoverCoords,
+    } as OutboundHoverResult);
     return;
   }
 
@@ -371,16 +369,14 @@ function checkHoverCollision(coords: [number, number]) {
     }
   }
 
-  if (foundIdx !== hoveredNodeIndex) {
-    hoveredNodeIndex = foundIdx;
-    const hoveredNodeData = foundIdx !== -1 ? rawNodes[foundIdx]! : null;
+  hoveredNodeIndex = foundIdx;
+  const hoveredNodeData = foundIdx !== -1 ? rawNodes[foundIdx]! : null;
 
-    self.postMessage({
-      type: "HOVER_RESULT",
-      node: hoveredNodeData,
-      coords: hoverCoords,
-    } as OutboundHoverResult);
-  }
+  self.postMessage({
+    type: "HOVER_RESULT",
+    node: hoveredNodeData,
+    coords: hoverCoords,
+  } as OutboundHoverResult);
 }
 
 // ── Clean Up / Memory Release ─────────────────────────────────────────────

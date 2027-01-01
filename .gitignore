@@ -9,6 +9,10 @@ build/
 .next/
 out/
 target/
+packages/frontend/public/sw.js*
+packages/frontend/public/workbox-*.js*
+packages/frontend/public/worker-*.js*
+packages/frontend/public/fallback-*.js*
 
 # ─── Environment & Secrets ───────────────────────────────────────────────────
 .env

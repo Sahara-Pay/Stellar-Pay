@@ -118,6 +118,20 @@ function makeFakeSelf(): { self: FakeSelf; messages: any[] } {
   return { self, messages };
 }
 
+async function waitForMessage<T extends { type?: string }>(
+  messages: T[],
+  type: string,
+  timeoutMs = 2000
+): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const found = messages.find((m) => m.type === type);
+    if (found) return found;
+    await new Promise((resolve) => setTimeout(resolve, 2));
+  }
+  throw new Error(`Timed out waiting for worker message "${type}"`);
+}
+
 function flushMicrotasks(times = 4): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0)).then(async () => {
     if (times > 1) await flushMicrotasks(times - 1);
@@ -140,7 +154,7 @@ describe('crypto-sandbox worker module', () => {
     const sab = createSigningSAB();
 
     self.onmessage!({ data: { type: 'init', sab } } as MessageEvent<any>);
-    await flushMicrotasks();
+    await waitForMessage(messages, 'ready');
 
     expect(messages.find((m) => m.type === 'ready')).toBeDefined();
     expect(messages.find((m) => m.type === 'error')).toBeUndefined();
@@ -150,7 +164,7 @@ describe('crypto-sandbox worker module', () => {
     const { self, messages } = makeFakeSelf();
     createWorkerModule(self);
     self.onmessage!({ data: { type: 'init', sab: createSigningSAB() } } as MessageEvent<any>);
-    await flushMicrotasks();
+    await waitForMessage(messages, 'ready');
     messages.length = 0;
 
     self.onmessage!({ data: { type: 'create-key' } } as MessageEvent<any>);
@@ -189,7 +203,7 @@ describe('crypto-sandbox worker module', () => {
 
     createWorkerModule(self);
     self.onmessage!({ data: { type: 'init', sab } } as MessageEvent<any>);
-    await flushMicrotasks();
+    await waitForMessage(messages, 'ready');
 
     self.onmessage!({ data: { type: 'create-key' } } as MessageEvent<any>);
     await flushMicrotasks();
@@ -215,13 +229,13 @@ describe('crypto-sandbox worker module', () => {
   });
 
   it('rejects unknown seed handles with STATUS_ERROR', async () => {
-    const { self } = makeFakeSelf();
+    const { self, messages } = makeFakeSelf();
     const sab = createSigningSAB();
     const { int32, bytes } = createSigningViews(sab);
 
     createWorkerModule(self);
     self.onmessage!({ data: { type: 'init', sab } } as MessageEvent<any>);
-    await flushMicrotasks();
+    await waitForMessage(messages, 'ready');
 
     bytes.set(Uint8Array.from([0xaa]), SLOT.MESSAGE);
     Atomics.store(int32, SLOT_INT32.MSG_LEN, 1);
@@ -236,13 +250,13 @@ describe('crypto-sandbox worker module', () => {
   });
 
   it('rejects invalid MSG_LEN with STATUS_ERROR', async () => {
-    const { self } = makeFakeSelf();
+    const { self, messages } = makeFakeSelf();
     const sab = createSigningSAB();
     const { int32 } = createSigningViews(sab);
 
     createWorkerModule(self);
     self.onmessage!({ data: { type: 'init', sab } } as MessageEvent<any>);
-    await flushMicrotasks();
+    await waitForMessage(messages, 'ready');
 
     Atomics.store(int32, SLOT_INT32.MSG_LEN, -1);
     Atomics.store(int32, SLOT_INT32.SEED_HANDLE, 1);
@@ -267,9 +281,8 @@ describe('crypto-sandbox worker error paths', () => {
     });
     createWorkerModule(self);
     self.onmessage!({ data: { type: 'init', sab: createSigningSAB() } } as MessageEvent<any>);
-    await flushMicrotasks();
+    const errorMsg = await waitForMessage(messages, 'error');
 
-    const errorMsg = messages.find((m) => m.type === 'error');
     expect(errorMsg).toBeDefined();
     expect(errorMsg.message).toMatch(/WASM init failed/);
 

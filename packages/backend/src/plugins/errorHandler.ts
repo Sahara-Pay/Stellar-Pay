@@ -16,22 +16,19 @@ export async function errorHandler(server: FastifyInstance) {
     const details = error.validation || undefined;
 
     // Custom logic
-    if (error.message?.includes("timeout") || (error as any).code === "ETIMEDOUT") {
+    if (error.message?.includes("timeout") || error.code === "ETIMEDOUT") {
       message = "Blockchain service timed out.";
       errorType = "Gateway Timeout";
     } else if (error.validation) {
       errorType = "Bad Request";
     }
 
-    // FINAL STANDARDIZED RESPONSE
     return reply.status(statusCode).send({
       success: false,
-      statusCode: statusCode,
+      statusCode,
       error: errorType,
-      message: message,
-      details: details // Ykoun undefined ila ma kanch
+      message,
+      details,
     });
   });
-
-  // ... (Keep your unhandledRejection and uncaughtException logic here)
 }

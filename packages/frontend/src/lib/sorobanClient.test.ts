@@ -63,6 +63,14 @@ const {
 
 vi.mock("@stellar/stellar-sdk", () => {
   return {
+    Account: vi.fn((accountId: string, sequence: string) => ({
+      accountId: () => accountId,
+      sequenceNumber: () => sequence,
+      incrementSequenceNumber: vi.fn(),
+    })),
+    xdr: {
+      ScVal: class MockScVal {},
+    },
     SorobanRpc: {
       Server: vi.fn(() => ({
         simulateTransaction: mocks.mockSimulateTransaction,

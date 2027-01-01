@@ -1,16 +1,33 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Fastify from 'fastify';
-import { configureTRPC } from '../trpc/server.js';
-import { deterministicStringify } from '../trpc/diff.js';
 
-// 1. Mock cache service
+// 1. Mock cache, rate-limit middleware, and webhook queue before importing configureTRPC
 const cacheStore: Record<string, string> = {};
 vi.mock('../services/cache.js', () => ({
   safeGet: vi.fn(async (key: string) => cacheStore[key] || null),
   safeSet: vi.fn(async (key: string, value: string) => {
     cacheStore[key] = value;
   }),
+  safeDel: vi.fn(async (key: string) => {
+    delete cacheStore[key];
+  }),
+  safeDelByPrefix: vi.fn(async () => {}),
 }));
+
+vi.mock('../trpc/tokenBucketMiddleware.js', () => ({
+  tokenBucketMiddleware: vi.fn(async () => {}),
+}));
+
+vi.mock('../services/webhookService.js', () => ({
+  webhookService: {
+    queueWebhook: vi.fn(async () => {}),
+    dispatchPayoutClaimed: vi.fn(async () => {}),
+    dispatchFundingReceived: vi.fn(async () => {}),
+  },
+}));
+
+import { configureTRPC } from '../trpc/server.js';
+import { deterministicStringify } from '../trpc/diff.js';
 
 // 2. Mock stellar service
 vi.mock('../services/stellarService.js', () => ({
@@ -35,6 +52,12 @@ describe('tRPC Server Differential Sync Integration', () => {
     // Create new Fastify server
     server = Fastify();
     await configureTRPC(server);
+  });
+
+  afterEach(async () => {
+    if (server) {
+      await server.close();
+    }
   });
 
   it('should return the full payload on the first request and cache the state', async () => {

@@ -4,13 +4,13 @@ import '@testing-library/jest-dom';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 import { FundingHistoryChart } from '../FundingHistoryChart';
 
-// Mock useQuery
-vi.mock('@tanstack/react-query', () => ({
-  useQuery: vi.fn(),
+// Mock useFundingHistoryOPFS
+vi.mock('@/hooks/useOPFSStorage', () => ({
+  useFundingHistoryOPFS: vi.fn(),
 }));
 
-import { useQuery } from '@tanstack/react-query';
-const mockUseQuery = useQuery as ReturnType<typeof vi.fn>;
+import { useFundingHistoryOPFS } from '@/hooks/useOPFSStorage';
+const mockUseFundingHistory = vi.mocked(useFundingHistoryOPFS);
 
 const mockData = [
   {
@@ -43,10 +43,15 @@ describe('FundingHistoryChart', () => {
   });
 
   test('renders chart with title, total sum, and date range picker', () => {
-    mockUseQuery.mockReturnValue({
+    mockUseFundingHistory.mockReturnValue({
       data: mockData,
       error: null,
       isLoading: false,
+      fromCache: false,
+      hasNewData: false,
+      quota: null,
+      refetch: vi.fn(),
+      clearCache: vi.fn(),
     });
 
     render(<FundingHistoryChart orgId="stellar" />);
@@ -57,10 +62,15 @@ describe('FundingHistoryChart', () => {
   });
 
   test('renders loading state correctly', () => {
-    mockUseQuery.mockReturnValue({
-      data: null,
+    mockUseFundingHistory.mockReturnValue({
+      data: [],
       error: null,
       isLoading: true,
+      fromCache: false,
+      hasNewData: false,
+      quota: null,
+      refetch: vi.fn(),
+      clearCache: vi.fn(),
     });
 
     const { container } = render(<FundingHistoryChart orgId="stellar" />);
@@ -68,10 +78,15 @@ describe('FundingHistoryChart', () => {
   });
 
   test('renders error state correctly', () => {
-    mockUseQuery.mockReturnValue({
-      data: null,
+    mockUseFundingHistory.mockReturnValue({
+      data: [],
       error: new Error('Failed to fetch'),
       isLoading: false,
+      fromCache: false,
+      hasNewData: false,
+      quota: null,
+      refetch: vi.fn(),
+      clearCache: vi.fn(),
     });
 
     render(<FundingHistoryChart orgId="stellar" />);
@@ -79,10 +94,15 @@ describe('FundingHistoryChart', () => {
   });
 
   test('filters points and updates chart when date range is selected', () => {
-    mockUseQuery.mockReturnValue({
+    mockUseFundingHistory.mockReturnValue({
       data: mockData,
       error: null,
       isLoading: false,
+      fromCache: false,
+      hasNewData: false,
+      quota: null,
+      refetch: vi.fn(),
+      clearCache: vi.fn(),
     });
 
     const { container } = render(<FundingHistoryChart orgId="stellar" />);
@@ -108,10 +128,15 @@ describe('FundingHistoryChart', () => {
   });
 
   test('displays empty placeholder when filtered range has no events', () => {
-    mockUseQuery.mockReturnValue({
+    mockUseFundingHistory.mockReturnValue({
       data: mockData,
       error: null,
       isLoading: false,
+      fromCache: false,
+      hasNewData: false,
+      quota: null,
+      refetch: vi.fn(),
+      clearCache: vi.fn(),
     });
 
     render(<FundingHistoryChart orgId="stellar" />);

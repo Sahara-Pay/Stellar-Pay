@@ -352,8 +352,8 @@ describe("Webhook Ingestion Load Tests", () => {
       const finalMemory = process.memoryUsage().heapUsed;
       const memoryIncrease = finalMemory - initialMemory;
 
-      // Memory increase should be reasonable (< 10MB for this test)
-      expect(memoryIncrease).toBeLessThan(10 * 1024 * 1024);
+      // Memory increase should be reasonable (< 25MB without forced --expose-gc)
+      expect(memoryIncrease).toBeLessThan(25 * 1024 * 1024);
     });
 
     it("should handle rate limiting gracefully", async () => {
